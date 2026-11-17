@@ -1,0 +1,49 @@
+#!/usr/bin/env nu
+#MISE description="Scaffold a new Rust module across handlers, models, and services."
+#MISE hide = true
+
+# Creates `src/<dir>/<filename>.rs` in each of the three directories,
+# then prepends `pub mod <filename>;` to each directory's `mod.rs`
+# (creating mod.rs if it doesn't exist yet).
+#
+# Example:
+#   nu scaffold.nu payment
+#
+# This will produce:
+#   src/handlers/payment.rs   + pub mod payment; in src/handlers/mod.rs
+#   src/models/payment.rs     + pub mod payment; in src/models/mod.rs
+#   src/services/payment.rs   + pub mod payment; in src/services/mod.rs
+#
+def main [filename: string] {
+    let dirs = [handlers models services]
+
+    for dir in $dirs {
+        let src_dir = $"src/($dir)"
+        let file_path = $"($src_dir)/($filename).rs"
+        let mod_path = $"($src_dir)/mod.rs"
+
+        # Create the new module file
+        if ($file_path | path exists) {
+            print $"⚠️  Skipping ($file_path) — already exists"
+        } else {
+            "" | save $file_path
+            print $"✅ Created ($file_path)"
+        }
+
+        # Prepend `pub mod <filename>;` to mod.rs
+        if ($mod_path | path exists) {
+            let existing = open $mod_path
+            let mod_line = $"pub mod ($filename);"
+
+            if $existing =~ $mod_line {
+                print $"⚠️  ($mod_path) already has `($mod_line)`"
+            } else {
+                $"($mod_line)\n($existing)" | save --force $mod_path
+                print $"📝 Prepended `($mod_line)` to ($mod_path)"
+            }
+        } else {
+            $"pub mod ($filename);\n" | save $mod_path
+            print $"📝 Created ($mod_path) with `pub mod ($filename);`"
+        }
+    }
+}

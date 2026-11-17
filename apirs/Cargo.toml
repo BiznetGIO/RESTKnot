@@ -1,0 +1,33 @@
+[package]
+name = "api"
+version = "0.8.0"
+authors = ["azzamsa <azzam@biznetgio.com>"]
+edition = "2024"
+publish = false
+rust-version = "1.100.0"
+description = "RESTKnot API"
+
+[dependencies]
+axum = { version = "0.8.9", features = ["macros"] }
+tokio = { version = "1.52", features = ["macros", "rt-multi-thread"] }
+
+# Swagger Documentation
+utoipa = { version = "5.5", features = ["axum_extras"] }
+# https://github.com/juhaku/utoipa/issues/1336
+utoipa-axum = "0.2.0"
+utoipa-redoc = { version = "6.0.0", features = ["axum"] }
+utoipa-swagger-ui = { version = "9.0", features = ["axum"] }
+
+# Configurations
+# The `clap` beta gives us a much nicer way to define configuration parameters for our application.
+clap = { version = "4.6.1", features = ["derive", "env"] }
+dotenvy = "0.15.7"
+
+# Error
+thiserror = "2.0"
+
+# Logging
+serde = { version = "1.0", features = ["derive"] }
+time = "0.3.47"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter", "time", "local-time"] }

@@ -1,0 +1,130 @@
+[tools]
+"cargo:dprint" = "latest"
+"cargo:git-cliff" = "latest"
+"cargo:bacon" = "latest"
+"cargo:typos-cli" = "latest"
+"cargo:cargo-nextest" = "latest"
+"cargo:hurl" = "latest"
+"cargo:hurlfmt" = "latest"
+"cargo:cargo-edit" = "latest"
+"cargo:cargo-outdated" = "latest"
+"cargo:cargo-udeps" = "latest"
+"cargo:cargo-audit" = "latest"
+"cargo:cargo-release" = "latest"
+
+[env]
+# Load secrets from gitignored .env
+_.file = { path = ".env", redact = true }
+
+ENV = "dev"
+BASE_URL = "127.0.0.1"
+PORT = "8000"
+UTC_OFFSET = "7"
+
+[tasks.setup]
+hide = true
+confirm = "⚠️ This command will alter your system. Continue?"
+description = "Setup the project"
+depends = ["hooks"]
+
+[tasks.audit]
+# Extras, deep, thorough checks. Should be run locally.
+hide = true
+description = "Exhaustive quality check"
+depends = ["check", "audit:*"]
+
+[tasks.fix]
+# Apply automatic fixes, then check.
+# Intended for use before commit or push.
+description = "Enforce rules"
+depends = ["fmt", "check"]
+
+[tasks.check]
+# Quality check. Primarily used in CI.
+hide = true
+description = "Quality check"
+depends = ["lint", "test"]
+
+[tasks.lint]
+# Minimal, fast feedback checks.
+hide = true
+description = "Lint"
+run = [
+  # format
+  "cargo fmt --all -- --check",
+  "dprint check",
+  "hurlfmt tests/api/*.hurl --check",
+  # typos
+  "typos",
+  # code
+  "cargo clippy --all-targets --all-features",
+]
+
+[tasks.dev]
+alias = "d"
+interactive = true
+description = "Develop the app"
+run = ["bacon", "mise run fix"]
+
+[tasks.fmt]
+hide = true
+description = "Format the codebase"
+run = [
+  "cargo fmt --all",
+  "dprint fmt",
+  "hurlfmt tests/api/*.hurl --in-place",
+]
+
+[tasks.test]
+hide = true
+description = "Test the codebase"
+run = "cargo nextest run --all-features"
+
+[tasks."test:ci"]
+# Our internal CI is painfully slow.
+# Especially when pulling and compiling third-party crates just for tests.
+hide = true
+description = "Test the codebase"
+run = "cargo test --all-features"
+
+[tasks."test:doc"]
+hide = true
+description = "Test the documentation"
+run = "cargo test --doc --all-features"
+
+[tasks."test:api"]
+hide = true
+description = "Run the API tests"
+run = "./tests/api-collection/test.sh"
+
+[tasks.up]
+hide = true
+description = "Upgrade dependencies"
+run = [
+  "cargo upgrade --incompatible --recursive --verbose",
+  "cargo update",
+  "dprint config update",
+]
+
+[tasks.release]
+hide = true
+description = "Create a new release. Example: mise run release -- minor"
+# extra careful
+depends = "check"
+run = "cargo-release release $1 --execute"
+
+[tasks."release:prepare"]
+hide = true
+description = "Prepare release hooks"
+depends = ["fix", "check"]
+run = "git-cliff --config .cliff.toml --output CHANGELOG.md --tag $1"
+
+[tasks."audit:extras"]
+hide = true
+description = "Dependency analysis"
+run = [
+  "cargo +nightly udeps --all-targets",
+  # https://github.com/juhaku/utoipa/issues/1482
+  "cargo audit --ignore RUSTSEC-2024-0436",
+  "cargo outdated --root-deps-only",
+]
