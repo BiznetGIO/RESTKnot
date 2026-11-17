@@ -1,30 +1,28 @@
 # didn't work with apline
-FROM python:3.11.3-slim-buster
+FROM python:3.14-slim-trixie
 
-ENV PIP_DEFAULT_TIMEOUT=100 \
-    POETRY_VERSION=1.4
+COPY --from=ghcr.io/astral-sh/uv:0.13.9 /uv /bin/
 
-RUN apt-get update
+# use the image's Python, never download one
+ENV UV_PYTHON_DOWNLOADS=never \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy
+
 # working with timezones
-RUN apt-get install --no-install-recommends --yes tzdata
-# confluent-kafka-python needs these
-RUN apt-get install --no-install-recommends --yes gcc librdkafka-dev python3-dev
-
-# activate virtualenv
-ENV VIRTUAL_ENV=/opt/venv
-RUN python3 -m venv $VIRTUAL_ENV
-ENV PATH="$VIRTUAL_ENV/bin:$PATH"
-
-# upgrading pip solves many installation problems
-RUN pip3 install --upgrade pip
-RUN pip3 install "poetry==$POETRY_VERSION"
+# `confluent-kafka` wheels bundle librdkafka, no build tools needed
+RUN apt-get update \
+    && apt-get install --no-install-recommends --yes tzdata \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /dnsagent
 
 # leverage Docker cache
-COPY poetry.lock pyproject.toml /dnsagent/
+COPY uv.lock pyproject.toml /dnsagent/
 
-RUN poetry install --only main --no-interaction --no-ansi
+RUN uv sync --locked --no-dev
+
+# activate virtualenv
+ENV PATH="/dnsagent/.venv/bin:$PATH"
 
 ARG VCS_REVISION
 RUN echo "$VCS_REVISION" > version

@@ -1,7 +1,10 @@
+[tools]
+uv = "0.13.9"
+
 [tasks.setup]
 hide = true
 description = "Setup the project"
-run = "poetry install && poetry shell"
+run = "uv sync"
 
 [tasks.fix]
 # Apply automatic fixes, then check.
@@ -25,29 +28,28 @@ hide = true
 description = "Lint"
 run = [
   # format
-  "poetry run black --check .",
-  # code
-  "poetry run ruff .",
+  "uv run ruff format --check .",
+  # code (includes import sorting)
+  "uv run ruff check .",
 ]
 
 [tasks.fmt]
 hide = true
 description = "Format the codebase"
 run = [
-  "poetry run black .",
-  "poetry run isort .",
+  "uv run ruff format .",
+  "uv run ruff check --fix .",
 ]
 
 [tasks.up]
 hide = true
 description = "Upgrade dependencies"
-shell = "bash -c"
-run = """
-poetry lock
-poetry show --outdated | grep --file=<(poetry show --tree | grep '^\\w' | cut -d' ' -f1) || echo "All dependencies are up to date, yay!"
-"""
+run = [
+  "uv lock --upgrade",
+  "uv tree --outdated --depth 1",
+]
 
-[tasks.build-image]
+[tasks.image-build]
 hide = true
 description = "Build the container image"
 run = "podman build --tag restknot-agent:latest --build-arg VCS_REVISION=$(git rev-parse --short HEAD) ."
