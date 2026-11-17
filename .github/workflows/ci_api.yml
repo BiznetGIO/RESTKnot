@@ -1,6 +1,8 @@
 name: CI (API)
 
 env:
+  # trust the repository `mise.toml` files
+  MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
   VENV_PATH: "~/.venv-api"
 
 on:
@@ -65,14 +67,13 @@ jobs:
       run: |
         poetry install --no-interaction --no-root
 
-    - uses: taiki-e/install-action@just
-    - uses: taiki-e/install-action@dprint
+    - uses: jdx/mise-action@v2
 
     - name: Lint
       # currently cli is not-maintained
       run: |
-        just fmt-check
-        just lint
+        mise run fmt-check
+        mise run lint
 
   test:
     name: Test
@@ -149,11 +150,11 @@ jobs:
         run: |
           poetry install --no-interaction --no-root
 
-      - uses: taiki-e/install-action@just
+      - uses: jdx/mise-action@v2
 
       - name: Unit tests
         run: |
-          just test-unit
+          mise run test-unit
 
       - name: Check DB version
         # pass `-h localhost` to use TCP connection. Otherwise, it will talk to locally installed postgres
@@ -175,4 +176,4 @@ jobs:
 
       - name: Integration tests
         run: |
-          just test
+          mise run test

@@ -1,0 +1,44 @@
+monorepo_root = true
+
+[monorepo]
+config_roots = ["agent", "apirs"]
+
+[tools]
+dprint = "0.64.3"
+typos = "1.52.2"
+git-cliff = "2.14.2"
+
+[tasks.fix]
+# Apply automatic fixes, then check.
+# Intended for use before commit or push.
+description = "Enforce rules"
+run = [
+  { task = "fmt" },
+  { task = "lint" },
+  { task = "//apirs:fix" },
+]
+
+[tasks.check]
+# Quality check. Primarily used in CI.
+hide = true
+description = "Quality check"
+run = [
+  { task = "lint" },
+  { task = "//apirs:check" },
+]
+
+[tasks.lint]
+# Minimal, fast feedback checks.
+hide = true
+description = "Lint"
+run = [
+  # format
+  "dprint check",
+  # typos. Run `typos --write-changes` to fix the mistakes.
+  "typos",
+]
+
+[tasks.fmt]
+hide = true
+description = "Format the codebase"
+run = "dprint fmt"

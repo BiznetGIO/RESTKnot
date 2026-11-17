@@ -1,6 +1,8 @@
 name: CI (Agent)
 
 env:
+  # trust the repository `mise.toml` files
+  MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
   VENV_PATH: "~/.venv-agent"
 
 on:
@@ -61,11 +63,9 @@ jobs:
       run: |
         poetry install --no-interaction --no-root
 
-    - uses: taiki-e/install-action@just
-    - uses: taiki-e/install-action@dprint
+    - uses: jdx/mise-action@v2
 
     - name: Lint
       # currently cli is not-maintained
       run: |
-        just fmt-check
-        just lint
+        mise run check

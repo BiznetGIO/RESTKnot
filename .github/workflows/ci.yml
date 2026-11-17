@@ -2,6 +2,10 @@ name: CI
 
 on: [push, pull_request]
 
+env:
+  # trust the repository `mise.toml` files
+  MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+
 jobs:
 
   code_quality:
@@ -12,13 +16,9 @@ jobs:
     - name: Checkout repository
       uses: actions/checkout@v4
 
-    - uses: taiki-e/install-action@just
-    - uses: taiki-e/install-action@dprint
-    - uses: taiki-e/install-action@v2
-      with:
-        tool: typos-cli
+    - uses: jdx/mise-action@v2
 
     - name: Lint
       # currently cli is not-maintained
       run: |
-        just check
+        mise run check
