@@ -2,4 +2,4 @@
 
 ## Installation
 
-See [contributing documentation](https://restknot.readthedocs.io/en/latest/project/contributing.html#restknot-api)
+See [contributing documentation](../docs/project/contributing.md#restknot-api)
