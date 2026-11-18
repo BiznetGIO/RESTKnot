@@ -31,7 +31,7 @@ pub async fn all(
     State(state): State<Arc<AppState>>,
 ) -> Result<Data<Vec<Ttl>>, crate::Error> {
     let ttls = service::all(&state.db).await?;
-    Ok(Data::new(ttls))
+    Ok(Data::list(ttls))
 }
 
 #[utoipa::path(

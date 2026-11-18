@@ -6,7 +6,7 @@ use sqlx::postgres::PgSslMode;
 /// Application configuration loaded from command-line flags or environment
 /// variables. Environment variables take precedence and are the recommended
 /// way to configure the service in production.
-/// See `.env.sample` in the repository root for details.
+/// See `.env.example` for details.
 #[derive(clap::Parser)]
 pub struct Config {
     /// The deployment environment the application is running in.

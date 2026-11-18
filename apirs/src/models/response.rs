@@ -6,15 +6,17 @@ use axum::{
 use serde::Serialize;
 use utoipa::ToSchema;
 
-/// The success envelope, same shape as v0.7 (minus `count`).
+/// The success envelope.
 ///
 /// ```json
-/// { "code": 200, "data": { ... }, "status": "success", "message": "OK" }
+/// { "code": 200, "count": 1, "data": { ... }, "status": "success", "message": "OK" }
 /// ```
 #[derive(Serialize, ToSchema)]
 pub struct Data<T> {
     /// Mirrors the HTTP status code.
     pub code: u16,
+    /// Number of items in `data`: its length for a list, `1` for a single object.
+    pub count: usize,
     pub data: T,
     /// Always `success`.
     pub status: String,
@@ -22,23 +24,31 @@ pub struct Data<T> {
 }
 
 impl<T> Data<T> {
-    /// `200 OK`.
+    /// `200 OK` with a single object.
     pub fn new(data: T) -> Self {
-        Self::with_status(StatusCode::OK, data)
+        Self::with_status(StatusCode::OK, 1, data)
     }
 
-    /// `201 Created`.
+    /// `201 Created` with a single object.
     pub fn created(data: T) -> Self {
-        Self::with_status(StatusCode::CREATED, data)
+        Self::with_status(StatusCode::CREATED, 1, data)
     }
 
-    fn with_status(status: StatusCode, data: T) -> Self {
+    fn with_status(status: StatusCode, count: usize, data: T) -> Self {
         Self {
             code: status.as_u16(),
+            count,
             data,
             status: "success".into(),
             message: status.canonical_reason().unwrap_or_default().into(),
         }
+    }
+}
+
+impl<T> Data<Vec<T>> {
+    /// `200 OK` with a list.
+    pub fn list(data: Vec<T>) -> Self {
+        Self::with_status(StatusCode::OK, data.len(), data)
     }
 }
 

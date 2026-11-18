@@ -1,6 +1,5 @@
 [tools]
 "cargo:dprint" = "latest"
-"cargo:git-cliff" = "latest"
 "cargo:bacon" = "latest"
 "cargo:typos-cli" = "latest"
 "cargo:cargo-nextest" = "latest"
