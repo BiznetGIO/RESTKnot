@@ -1,3 +1,5 @@
+pub mod app;
+
 use axum::{
     Json,
     http::StatusCode,
@@ -17,8 +19,15 @@ pub enum Error {
     Unauthorized(String),
 }
 
+/// The error envelope, same shape as v0.7.
+///
+/// ```json
+/// { "code": 404, "status": "error", "message": "TTL `1` not found" }
+/// ```
 #[derive(Debug, Serialize, Deserialize)]
 struct ErrorResponse {
+    code: u16,
+    status: String,
     message: String,
 }
 
@@ -33,6 +42,8 @@ impl IntoResponse for Error {
         };
 
         let err_response = ErrorResponse {
+            code: status_code.as_u16(),
+            status: "error".into(),
             message: self.to_string(),
         };
 
@@ -42,6 +53,13 @@ impl IntoResponse for Error {
 
 impl std::convert::From<std::io::Error> for Error {
     fn from(err: std::io::Error) -> Self {
+        Error::Internal(err.to_string())
+    }
+}
+
+impl std::convert::From<sqlx::Error> for Error {
+    fn from(err: sqlx::Error) -> Self {
+        tracing::error!("database error: {err}");
         Error::Internal(err.to_string())
     }
 }

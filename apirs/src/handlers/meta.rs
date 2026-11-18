@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use axum::{Json, extract::State};
+use axum::extract::State;
 
 use crate::{
     auth::ApiKey,
@@ -19,9 +19,9 @@ use crate::{
         (status = 200, description = "Build version", body = Data<Meta>),
     ),
 )]
-pub async fn version() -> Result<Json<Data<Meta>>, crate::Error> {
+pub async fn version() -> Result<Data<Meta>, crate::Error> {
     let response = service::version().await?;
-    Ok(Json(Data::new(response)))
+    Ok(Data::new(response))
 }
 
 #[utoipa::path(
@@ -36,6 +36,6 @@ pub async fn version() -> Result<Json<Data<Meta>>, crate::Error> {
 pub async fn config(
     _: ApiKey,
     State(state): State<Arc<AppState>>,
-) -> Result<Json<Data<Config>>, crate::Error> {
-    Ok(Json(Data::new(state.cluster.clone())))
+) -> Result<Data<Config>, crate::Error> {
+    Ok(Data::new(state.cluster.clone()))
 }

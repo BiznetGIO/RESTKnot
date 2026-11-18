@@ -9,11 +9,12 @@ use utoipa_axum::router::OpenApiRouter;
 use utoipa_redoc::{Redoc, Servable};
 use utoipa_swagger_ui::SwaggerUi;
 
-use crate::{config, handlers, models::meta::Config as ClusterConfig, services};
+use crate::{config, db::Db, handlers, models::meta::Config as ClusterConfig, services};
 
 pub struct AppState {
     pub api_key: String,
     pub cluster: ClusterConfig,
+    pub db: Db,
 }
 
 /// Lets Swagger UI send the `X-API-Key` header.
@@ -29,11 +30,12 @@ impl Modify for SecurityAddon {
     }
 }
 
-pub async fn create(config: config::Config) -> Result<Router, crate::Error> {
+pub async fn create(db: Db, config: config::Config) -> Result<Router, crate::Error> {
     let cluster = services::meta::load_config(&config.config_file)?;
     let state = Arc::new(AppState {
         api_key: config.api_key.clone(),
         cluster,
+        db,
     });
 
     #[derive(OpenApi)]

@@ -4,7 +4,7 @@ use clap::Parser;
 
 use api::{
     config::{Config, Env},
-    logger, router,
+    db, logger, router,
 };
 
 #[tokio::main]
@@ -13,13 +13,16 @@ async fn main() -> Result<(), api::Error> {
     dotenvy::dotenv().ok();
     let config = Config::parse();
 
+    // db
+    let db = db::connect(&config).await?;
+
     // address
     let address = &SocketAddr::new(config.base_url.parse::<IpAddr>()?, config.port);
     let listener = tokio::net::TcpListener::bind(address).await?;
 
     let env = config.env;
     logger::init(&config)?;
-    let app = router::create(config).await?;
+    let app = router::create(db, config).await?;
 
     tracing::info!("App started at `{}`", address);
     if env != Env::Production {
