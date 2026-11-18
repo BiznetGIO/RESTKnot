@@ -20,6 +20,9 @@ ENV = "dev"
 BASE_URL = "127.0.0.1"
 PORT = "8000"
 UTC_OFFSET = "7"
+RESTKNOT_CONFIG_FILE = "config.example.yml"
+# Development only. Use a real secret in production.
+RESTKNOT_API_KEY = "dev"
 
 [tasks.setup]
 hide = true

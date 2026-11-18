@@ -13,6 +13,8 @@ pub enum Error {
     NotFound(String),
     #[error("{0}")]
     InvalidArgument(String),
+    #[error("{0}")]
+    Unauthorized(String),
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -27,6 +29,7 @@ impl IntoResponse for Error {
             Error::Internal(_) => StatusCode::INTERNAL_SERVER_ERROR, // 500
             Error::NotFound(_) => StatusCode::NOT_FOUND,             // 404
             Error::InvalidArgument(_) => StatusCode::BAD_REQUEST,    // 400
+            Error::Unauthorized(_) => StatusCode::UNAUTHORIZED,      // 401
         };
 
         let err_response = ErrorResponse {

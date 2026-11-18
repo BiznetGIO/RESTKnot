@@ -1,3 +1,5 @@
+use std::path::PathBuf;
+
 use clap::ValueEnum;
 
 /// Application configuration loaded from command-line flags or environment
@@ -33,6 +35,15 @@ pub struct Config {
     /// - `7` for Indonesia (UTC+7)
     #[clap(long, env)]
     pub utc_offset: i8,
+
+    /// The key clients must send in the `X-API-Key` header.
+    #[clap(long, env = "RESTKNOT_API_KEY", hide_env_values = true)]
+    pub api_key: String,
+
+    /// The YAML file listing the Knot servers and Kafka brokers.
+    /// See `config.example.yml`.
+    #[clap(long, env = "RESTKNOT_CONFIG_FILE", default_value = "config.yml")]
+    pub config_file: PathBuf,
 }
 
 #[derive(Copy, Clone, PartialEq, ValueEnum)]
