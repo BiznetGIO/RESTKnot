@@ -17,6 +17,8 @@ pub enum Error {
     InvalidArgument(String),
     #[error("{0}")]
     Unauthorized(String),
+    #[error("{0}")]
+    Conflict(String),
 }
 
 /// The error envelope, same shape as v0.7.
@@ -39,6 +41,7 @@ impl IntoResponse for Error {
             Error::NotFound(_) => StatusCode::NOT_FOUND,             // 404
             Error::InvalidArgument(_) => StatusCode::BAD_REQUEST,    // 400
             Error::Unauthorized(_) => StatusCode::UNAUTHORIZED,      // 401
+            Error::Conflict(_) => StatusCode::CONFLICT,              // 409
         };
 
         let err_response = ErrorResponse {

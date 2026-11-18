@@ -2,6 +2,7 @@ pub mod health;
 pub mod meta;
 pub mod rtype;
 pub mod ttl;
+pub mod user;
 
 use std::sync::Arc;
 
@@ -29,5 +30,11 @@ pub fn router(state: Arc<AppState>) -> OpenApiRouter {
         .routes(routes!(ttl::create))
         .routes(routes!(ttl::update))
         .routes(routes!(ttl::delete))
+        // user
+        .routes(routes!(user::all))
+        .routes(routes!(user::find))
+        .routes(routes!(user::create))
+        .routes(routes!(user::update))
+        .routes(routes!(user::delete))
         .with_state(state)
 }
