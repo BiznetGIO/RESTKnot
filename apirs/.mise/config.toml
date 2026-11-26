@@ -1,7 +1,7 @@
 [tools]
 "cargo:dprint" = "latest"
 "cargo:bacon" = "latest"
-"cargo:typos-cli" = "latest"
+"cargo:typos-cli" = "1.52.2"
 "cargo:cargo-nextest" = "latest"
 "cargo:hurl" = "latest"
 "cargo:hurlfmt" = "latest"
@@ -20,9 +20,11 @@ BASE_URL = "127.0.0.1"
 PORT = "8000"
 UTC_OFFSET = "7"
 RESTKNOT_CONFIG_FILE = "config.example.yml"
+RESTKNOT_KAFKA_TOPIC = "domaindata"
 # Development only. Use a real secret in production.
 RESTKNOT_API_KEY = "dev"
-# DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD, DB_SSL come from .env
+# DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD, DB_SSL come from .env (local)
+# or .env.staging with `mise -E staging` (see `config.staging.toml`)
 
 [tasks.setup]
 hide = true

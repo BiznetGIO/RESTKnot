@@ -69,3 +69,9 @@ docs/_build/
 .vscode
 
 config.yml
+
+# virtualenv
+.venv
+
+# local CockroachDB logs (cdata/)
+*.log
