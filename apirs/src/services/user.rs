@@ -2,6 +2,7 @@ use crate::db::Db;
 use crate::errors::app::Error::DuplicateEmail;
 use crate::models::user as model;
 use crate::repos::user as repo;
+use validator::ValidateEmail;
 
 pub async fn all(db: &Db) -> Result<Vec<model::User>, crate::Error> {
     let users = repo::all(db).await?;
@@ -59,24 +60,9 @@ fn validate(input: &model::UserInput) -> Result<String, crate::Error> {
     Ok(email.to_string())
 }
 
-/// Same rule as v0.7: `local@label.rest`.
+/// HTML5 email rule, via `validator`.
 fn is_valid_email(email: &str) -> bool {
-    let Some((local, domain)) = email.split_once('@') else {
-        return false;
-    };
-    let Some((label, rest)) = domain.split_once('.') else {
-        return false;
-    };
-    let is_local = |c: char| c.is_ascii_alphanumeric() || "_.+-".contains(c);
-    let is_label = |c: char| c.is_ascii_alphanumeric() || c == '-';
-    let is_rest = |c: char| is_label(c) || c == '.';
-
-    !local.is_empty()
-        && !label.is_empty()
-        && !rest.is_empty()
-        && local.chars().all(is_local)
-        && label.chars().all(is_label)
-        && rest.chars().all(is_rest)
+    email.validate_email()
 }
 
 #[cfg(test)]
@@ -87,11 +73,25 @@ mod tests {
             "a@b.c",
             "first.last+tag@mail.example.co.id",
             "x_y-z@sub-domain.io",
+            // Looser than v0.7: dotless domains, special-use domains, IP literals.
+            "a@b",
+            "a@localhost",
+            "a@[127.0.0.1]",
         ] {
             assert!(super::is_valid_email(ok), "{ok}");
         }
         for bad in [
-            "", "a", "a@", "@b.c", "a@b", "a@.c", "a@b.", "a b@c.d", "a@b@c.d", "a@b_c.d",
+            "",
+            "a",
+            "a@",
+            "@b.c",
+            "a@.c",
+            "a@b.",
+            "a b@c.d",
+            "a@b@c.d",
+            "a@b_c.d",
+            // Non-ASCII local part.
+            "üser@exämple.com",
         ] {
             assert!(!super::is_valid_email(bad), "{bad}");
         }

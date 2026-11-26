@@ -37,3 +37,6 @@ sqlx-postgres = { version = "0.9", features = ["time"] }
 time = { version = "0.3.47", features = ["serde", "macros", "formatting", "parsing"] }
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter", "time", "local-time"] }
+
+# Validation
+validator = "0.21"
