@@ -22,10 +22,7 @@ pub fn init(config: &Config) -> Result<(), crate::Error> {
 
     let fmt_layer = layer()
         .with_target(true)
-        .with_timer(OffsetTime::new(
-            time::UtcOffset::from_hms(config.utc_offset, 0, 0).unwrap_or(time::UtcOffset::UTC),
-            Rfc3339,
-        ))
+        .with_timer(OffsetTime::new(config.offset(), Rfc3339))
         .with_filter(env_filter);
 
     registry().with(fmt_layer).init();

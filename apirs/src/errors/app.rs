@@ -23,6 +23,10 @@ pub enum Error {
     NoSoaRecord(String),
     SerialLimitReached(String),
     SoaUndeletable,
+    // Domain
+    ZoneIdNotFound(i64),
+    DuplicateZone(String),
+    InvalidZone(String),
 }
 
 impl std::convert::From<Error> for crate::Error {
@@ -75,6 +79,14 @@ impl std::convert::From<Error> for crate::Error {
                 "Zone `{zone}` reached its change limit for today"
             )),
             Error::SoaUndeletable => crate::Error::Forbidden("Can't delete SOA record".into()),
+            // Domain
+            Error::ZoneIdNotFound(id) => crate::Error::NotFound(format!("Zone `{id}` not found")),
+            Error::DuplicateZone(zone) => {
+                crate::Error::Conflict(format!("Zone `{zone}` already exists"))
+            }
+            Error::InvalidZone(zone) => {
+                crate::Error::InvalidArgument(format!("Bad zone name `{zone}`"))
+            }
         }
     }
 }
