@@ -1,13 +1,4 @@
-use serde::Serialize;
-use utoipa::ToSchema;
-
-use crate::models::response::Data;
-
-#[derive(Serialize, ToSchema)]
-pub struct Health {
-    /// Always `running`.
-    pub status: String,
-}
+use crate::models::{health::Health, response::Data};
 
 #[utoipa::path(
     get,
