@@ -6,4 +6,5 @@
 !.env.example
 
 # Cluster config. See `config.example.yml`.
-/config.yml
+config.local.yml
+config.staging.yml

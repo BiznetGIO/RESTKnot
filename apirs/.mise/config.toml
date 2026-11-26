@@ -19,8 +19,7 @@ ENV = "dev"
 BASE_URL = "127.0.0.1"
 PORT = "8000"
 UTC_OFFSET = "7"
-# `config.staging.toml` points this at `config.yml` (staging brokers).
-RESTKNOT_CONFIG_FILE = "config.dev.yml"
+RESTKNOT_CONFIG_FILE = "config.local.yml"
 RESTKNOT_KAFKA_TOPIC = "domaindata"
 # Development only. Use a real secret in production.
 RESTKNOT_API_KEY = "dev"
