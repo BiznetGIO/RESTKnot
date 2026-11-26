@@ -1,4 +1,5 @@
 pub mod command;
+pub mod domain;
 pub mod health;
 pub mod meta;
 pub mod rdata;

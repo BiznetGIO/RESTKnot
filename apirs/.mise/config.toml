@@ -19,10 +19,14 @@ ENV = "dev"
 BASE_URL = "127.0.0.1"
 PORT = "8000"
 UTC_OFFSET = "7"
-RESTKNOT_CONFIG_FILE = "config.example.yml"
+# `config.staging.toml` points this at `config.yml` (staging brokers).
+RESTKNOT_CONFIG_FILE = "config.dev.yml"
 RESTKNOT_KAFKA_TOPIC = "domaindata"
 # Development only. Use a real secret in production.
 RESTKNOT_API_KEY = "dev"
+# SOA RDATA of new zones, without the serial.
+DEFAULT_SOA_RDATA = "one.dns.id. hostmaster.dns.id. 3600 1800 604800 86400"
+DEFAULT_NS = "one.dns.id. two.dns.id."
 # DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD, DB_SSL come from .env (local)
 # or .env.staging with `mise -E staging` (see `config.staging.toml`)
 

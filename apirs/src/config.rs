@@ -73,6 +73,19 @@ pub struct Config {
     /// See `config.example.yml`.
     #[clap(long, env = "RESTKNOT_CONFIG_FILE", default_value = "config.yml")]
     pub config_file: PathBuf,
+
+    /// The SOA RDATA of new zones, without the serial:
+    /// `<mname> <rname> <refresh> <retry> <expire> <minimum>`.
+    ///
+    /// Example: `one.dns.id. hostmaster.dns.id. 3600 1800 604800 86400`
+    #[clap(long, env = "DEFAULT_SOA_RDATA")]
+    pub default_soa_rdata: String,
+
+    /// The name servers of new zones, separated by spaces.
+    ///
+    /// Example: `one.dns.id. two.dns.id.`
+    #[clap(long, env = "DEFAULT_NS")]
+    pub default_ns: String,
 }
 
 impl Config {

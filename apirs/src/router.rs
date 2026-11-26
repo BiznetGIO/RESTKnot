@@ -9,12 +9,20 @@ use utoipa_axum::router::OpenApiRouter;
 use utoipa_redoc::{Redoc, Servable};
 use utoipa_swagger_ui::SwaggerUi;
 
-use crate::{config, db::Db, handlers, models::meta::Config as ClusterConfig, services};
+use crate::{
+    config, db::Db, drivers::kafka::Producer, handlers, models::meta::Config as ClusterConfig,
+    services,
+};
 
 pub struct AppState {
     pub api_key: String,
     pub cluster: ClusterConfig,
     pub db: Db,
+    /// The default records of new zones.
+    pub defaults: services::domain::Defaults,
+    pub producer: Producer,
+    /// The local timezone, used for the SOA serial date.
+    pub utc_offset: time::UtcOffset,
 }
 
 /// Lets Swagger UI send the `X-API-Key` header.
@@ -32,10 +40,15 @@ impl Modify for SecurityAddon {
 
 pub async fn create(db: Db, config: config::Config) -> Result<Router, crate::Error> {
     let cluster = services::meta::load_config(&config.config_file)?;
+    let defaults = services::domain::Defaults::new(&config.default_soa_rdata, &config.default_ns)?;
+    let producer = Producer::new(&cluster.brokers, config.kafka_topic.clone())?;
     let state = Arc::new(AppState {
         api_key: config.api_key.clone(),
+        utc_offset: config.offset(),
         cluster,
         db,
+        defaults,
+        producer,
     });
 
     #[derive(OpenApi)]
