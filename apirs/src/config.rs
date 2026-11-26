@@ -65,10 +65,21 @@ pub struct Config {
     #[clap(long, env, default_value = "prefer")]
     pub db_ssl: PgSslMode,
 
+    /// The Kafka topic the agents consume Knot commands from.
+    #[clap(long, env = "RESTKNOT_KAFKA_TOPIC")]
+    pub kafka_topic: String,
+
     /// The YAML file listing the Knot servers and Kafka brokers.
     /// See `config.example.yml`.
     #[clap(long, env = "RESTKNOT_CONFIG_FILE", default_value = "config.yml")]
     pub config_file: PathBuf,
+}
+
+impl Config {
+    /// [`Self::utc_offset`] as a [`time::UtcOffset`], falling back to UTC if out of range.
+    pub fn offset(&self) -> time::UtcOffset {
+        time::UtcOffset::from_hms(self.utc_offset, 0, 0).unwrap_or(time::UtcOffset::UTC)
+    }
 }
 
 #[derive(Copy, Clone, PartialEq, ValueEnum)]

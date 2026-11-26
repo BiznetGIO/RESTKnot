@@ -3,44 +3,6 @@ use crate::errors::app::Error::DuplicateEmail;
 use crate::models::user as model;
 use crate::repos::user as repo;
 
-/// Same rule as v0.7: `local@label.rest`.
-fn is_valid_email(email: &str) -> bool {
-    let Some((local, domain)) = email.split_once('@') else {
-        return false;
-    };
-    let Some((label, rest)) = domain.split_once('.') else {
-        return false;
-    };
-    let is_local = |c: char| c.is_ascii_alphanumeric() || "_.+-".contains(c);
-    let is_label = |c: char| c.is_ascii_alphanumeric() || c == '-';
-    let is_rest = |c: char| is_label(c) || c == '.';
-
-    !local.is_empty()
-        && !label.is_empty()
-        && !rest.is_empty()
-        && local.chars().all(is_local)
-        && label.chars().all(is_label)
-        && rest.chars().all(is_rest)
-}
-
-fn validate(input: &model::UserInput) -> Result<String, crate::Error> {
-    let email = input.email.trim();
-    if !is_valid_email(email) {
-        return Err(crate::Error::InvalidArgument(format!(
-            "`email` is not a valid email address, got `{email}`"
-        )));
-    }
-    Ok(email.to_string())
-}
-
-/// Rejects an email already taken by another user.
-async fn ensure_unique(db: &Db, email: &str, except_id: Option<i64>) -> Result<(), crate::Error> {
-    match repo::find_by_email(db, email).await? {
-        Some(user) if Some(user.id) != except_id => Err(DuplicateEmail(email.to_string()).into()),
-        _ => Ok(()),
-    }
-}
-
 pub async fn all(db: &Db) -> Result<Vec<model::User>, crate::Error> {
     let users = repo::all(db).await?;
     Ok(users)
@@ -77,6 +39,44 @@ pub async fn update(
 pub async fn delete(db: &Db, id: i64) -> Result<(), crate::Error> {
     repo::delete(db, id).await?;
     Ok(())
+}
+
+/// Rejects an email already taken by another user.
+async fn ensure_unique(db: &Db, email: &str, except_id: Option<i64>) -> Result<(), crate::Error> {
+    match repo::find_by_email(db, email).await? {
+        Some(user) if Some(user.id) != except_id => Err(DuplicateEmail(email.to_string()).into()),
+        _ => Ok(()),
+    }
+}
+
+fn validate(input: &model::UserInput) -> Result<String, crate::Error> {
+    let email = input.email.trim();
+    if !is_valid_email(email) {
+        return Err(crate::Error::InvalidArgument(format!(
+            "`email` is not a valid email address, got `{email}`"
+        )));
+    }
+    Ok(email.to_string())
+}
+
+/// Same rule as v0.7: `local@label.rest`.
+fn is_valid_email(email: &str) -> bool {
+    let Some((local, domain)) = email.split_once('@') else {
+        return false;
+    };
+    let Some((label, rest)) = domain.split_once('.') else {
+        return false;
+    };
+    let is_local = |c: char| c.is_ascii_alphanumeric() || "_.+-".contains(c);
+    let is_label = |c: char| c.is_ascii_alphanumeric() || c == '-';
+    let is_rest = |c: char| is_label(c) || c == '.';
+
+    !local.is_empty()
+        && !label.is_empty()
+        && !rest.is_empty()
+        && local.chars().all(is_local)
+        && label.chars().all(is_label)
+        && rest.chars().all(is_rest)
 }
 
 #[cfg(test)]

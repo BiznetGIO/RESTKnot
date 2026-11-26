@@ -1,4 +1,9 @@
+pub mod command;
+pub mod health;
 pub mod meta;
+pub mod rdata;
+pub mod record;
 pub mod rtype;
+pub mod serial;
 pub mod ttl;
 pub mod user;

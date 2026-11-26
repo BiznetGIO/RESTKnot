@@ -1,5 +1,5 @@
 use crate::db::Db;
-use crate::errors::app::Error::TypeNotFound;
+use crate::errors::app::Error::{TypeNameNotFound, TypeNotFound};
 use crate::models::rtype as model;
 
 pub async fn all(db: &Db) -> Result<Vec<model::RecordType>, crate::Error> {
@@ -55,4 +55,13 @@ pub async fn delete(db: &Db, id: i64) -> Result<(), crate::Error> {
         return Err(TypeNotFound(id).into());
     }
     Ok(())
+}
+
+/// The id of the record type named `name`, e.g. `"CNAME"`.
+pub async fn id_by_name(db: &Db, name: &str) -> Result<i64, crate::Error> {
+    let id: Option<i64> = sqlx::query_scalar(r#"SELECT id FROM "type" WHERE "type" = $1 LIMIT 1"#)
+        .bind(name)
+        .fetch_optional(db)
+        .await?;
+    Ok(id.ok_or_else(|| TypeNameNotFound(name.to_string()))?)
 }
