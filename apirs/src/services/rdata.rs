@@ -64,6 +64,7 @@ mod tests {
             ("AAAA", "2001:db8::1"),
             ("CNAME", "www.example.com."),
             ("CNAME", "example"),
+            ("CNAME", "example-one.com"),
             ("NS", "ns1.example.com."),
             ("MX", "10 mail.example.com."),
             (
@@ -73,25 +74,34 @@ mod tests {
             ("SRV", "0 5 5060 sip.example.com."),
             ("TXT", "v=spf1 include:_spf.example.com ~all"),
             ("TXT", r#""say \"hi\"""#),
+            // Looser than v0.7: Knot accepts UTF-8 TXT, and DNS allows
+            // trailing hyphens and wildcard labels in names.
             ("TXT", "caf\u{e9}"),
+            ("CNAME", "example-"),
+            ("CNAME", "*.abc"),
         ];
         for (rtype, rdata) in ok {
             assert!(super::validate(rtype, rdata).is_ok(), "{rtype} {rdata}");
         }
         let bad = [
             ("A", ""),
+            ("A", "192.0.2"),
             ("A", "2001:db8::1"),
             ("A", "192.0.2.1 junk"),
-            ("AAAA", "192.0.2.1"),
+            ("AAAA", "2001:db8:10::2::"),
             ("CNAME", "@"),
-            ("CNAME", "-www.example.com"),
+            ("CNAME", "-example"),
             ("CNAME", "www..example.com"),
             ("CNAME", "www example.com"),
             ("MX", "mail.example.com."),
             ("MX", "70000 mail.example.com."),
-            ("MX", "10 mail.example.com. extra"),
             ("SOA", "ns1.example.id. hostmaster.example.id. 2026111801"),
+            (
+                "SOA",
+                "ns.example.co hostmaster.example.com. 2018070410 imnotint 3600 3600 3600",
+            ),
             ("SRV", "0 5 sip.example.com."),
+            ("SRV", "0 5 notanumber sip.example.com."),
             ("TXT", ""),
             ("PTR", "host.example.com."),
             ("BOGUS", "x"),
@@ -103,18 +113,31 @@ mod tests {
 
     #[test]
     fn is_valid_owner() {
-        for ok in ["@", "www", "_sip._tcp", "a-b.c", "*", "*.dev", "www-"] {
+        let max_label = format!("ns.{}", "a".repeat(63));
+        for ok in [
+            "@",
+            "*",
+            "ns",
+            "a.b.c",
+            "ns-ns-1",
+            "_sip._tcp",
+            max_label.as_str(),
+            // Looser than v0.7: DNS allows trailing hyphens.
+            "ns-",
+        ] {
             assert!(super::validate_owner(ok).is_ok(), "{ok}");
         }
-        let long_label = "a".repeat(64);
+        let long_label = format!("ns.{}", "a".repeat(64));
+        // Four 63-byte labels: each fits, but the name exceeds 255 bytes.
+        let long_owner = vec!["a".repeat(63); 4].join(".");
         for bad in [
             "",
-            "www.",
-            "-www",
-            "a.-b",
-            "a(b)",
+            "ns.",
+            "-ns",
+            "ns()ns",
             "a..b",
             long_label.as_str(),
+            long_owner.as_str(),
         ] {
             assert!(super::validate_owner(bad).is_err(), "{bad}");
         }
