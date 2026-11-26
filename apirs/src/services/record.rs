@@ -75,6 +75,8 @@ pub async fn create(
 
     let message = command::zone(&input.zone, &[(command::ZONE_SET, &record)]);
     state.producer.send(&input.zone, &message).await?;
+    // Commit only after Kafka took the messages: a failed send drops `tx`,
+    // rolling back every write above. Hence the repos take `&mut tx`, not the pool.
     tx.commit().await?;
     Ok(record)
 }
@@ -114,6 +116,8 @@ pub async fn update(
         let set = command::zone(&input.zone, &[(command::ZONE_SET, &new)]);
         state.producer.send(&input.zone, &set).await?;
     }
+    // Commit only after Kafka took the messages: a failed send drops `tx`,
+    // rolling back every write above. Hence the repos take `&mut tx`, not the pool.
     tx.commit().await?;
     Ok(new)
 }
@@ -134,6 +138,8 @@ pub async fn delete(state: &AppState, id: i64) -> Result<(), crate::Error> {
 
     let message = command::zone(&zone, &[(command::ZONE_UNSET, &record)]);
     state.producer.send(&zone, &message).await?;
+    // Commit only after Kafka took the messages: a failed send drops `tx`,
+    // rolling back every write above. Hence the repos take `&mut tx`, not the pool.
     tx.commit().await?;
     Ok(())
 }

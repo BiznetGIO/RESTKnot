@@ -140,6 +140,8 @@ pub async fn create(
     for message in &messages {
         state.producer.send(&zone, message).await?;
     }
+    // Commit only after Kafka took the messages: a failed send drops `tx`,
+    // rolling back every write above. Hence the repos take `&mut tx`, not the pool.
     tx.commit().await?;
     Ok(model::DomainCreated { id: zone_id, zone })
 }
@@ -166,6 +168,8 @@ pub async fn delete(
     }
     let message = command::config(zone, command::CONF_UNSET);
     state.producer.send(zone, &message).await?;
+    // Commit only after Kafka took the messages: a failed send drops `tx`,
+    // rolling back every write above. Hence the repos take `&mut tx`, not the pool.
     tx.commit().await?;
     Ok(())
 }
