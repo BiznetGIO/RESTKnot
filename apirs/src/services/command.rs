@@ -102,22 +102,12 @@ mod tests {
     use super::*;
     use crate::models::meta::{Master, Slave};
 
-    fn record(rtype: &str, rdata: &str) -> Record {
-        Record {
-            id: 1,
-            owner: Some("www".into()),
-            rdata: Some(rdata.into()),
-            zone: Some("example.id".into()),
-            record_type: Some(rtype.into()),
-            ttl: Some("3600".into()),
-        }
-    }
-
+    /// Removes an A record and adds a TXT record.
     #[test]
-    fn message() {
+    fn zone_output() {
         let a = record("A", "192.0.2.1");
         let txt = record("TXT", r#"say "hi""#);
-        let message = zone("example.id", &[(ZONE_UNSET, &a), (ZONE_SET, &txt)]);
+        let message = super::zone("example.id", &[(ZONE_UNSET, &a), (ZONE_SET, &txt)]);
         assert_eq!(
             message,
             json!({
@@ -134,8 +124,19 @@ mod tests {
         );
     }
 
+    fn record(rtype: &str, rdata: &str) -> Record {
+        Record {
+            id: 1,
+            owner: Some("www".into()),
+            rdata: Some(rdata.into()),
+            zone: Some("example.id".into()),
+            record_type: Some(rtype.into()),
+            ttl: Some("3600".into()),
+        }
+    }
+
     #[test]
-    fn delegation() {
+    fn delegate_output() {
         let servers = KnotServers {
             master: Master {
                 notify: vec!["slave1".into()],
@@ -163,12 +164,12 @@ mod tests {
             ]
         };
         assert_eq!(
-            delegate("example.id", CONF_SET, Agent::Master, &servers),
+            super::delegate("example.id", CONF_SET, Agent::Master, &servers),
             json!({ "agent": { "agent_type": ["master"] },
                     "knot": common(("notify", "slave1"), "slave1") })
         );
         assert_eq!(
-            delegate("example.id", CONF_SET, Agent::Slave, &servers),
+            super::delegate("example.id", CONF_SET, Agent::Slave, &servers),
             json!({ "agent": { "agent_type": ["slave"] },
                     "knot": common(("master", "master1"), "master1") })
         );

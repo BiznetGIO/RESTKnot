@@ -98,10 +98,8 @@ fn is_txt(rdata: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
     #[test]
-    fn rdata() {
+    fn is_valid_rdata() {
         let ok = [
             ("A", "192.0.2.1"),
             ("AAAA", "2001:db8::1"),
@@ -117,7 +115,7 @@ mod tests {
             ("TXT", "v=spf1 include:_spf.example.com ~all"),
         ];
         for (rtype, rdata) in ok {
-            assert!(validate(rtype, rdata).is_ok(), "{rtype} {rdata}");
+            assert!(super::validate(rtype, rdata).is_ok(), "{rtype} {rdata}");
         }
         let bad = [
             ("A", ""),
@@ -134,14 +132,14 @@ mod tests {
             ("PTR", "host.example.com."),
         ];
         for (rtype, rdata) in bad {
-            assert!(validate(rtype, rdata).is_err(), "{rtype} {rdata}");
+            assert!(super::validate(rtype, rdata).is_err(), "{rtype} {rdata}");
         }
     }
 
     #[test]
-    fn owner() {
+    fn is_valid_owner() {
         for ok in ["@", "www", "_sip._tcp", "a-b.c"] {
-            assert!(validate_owner(ok).is_ok(), "{ok}");
+            assert!(super::validate_owner(ok).is_ok(), "{ok}");
         }
         let long_label = "a".repeat(64);
         for bad in [
@@ -153,7 +151,7 @@ mod tests {
             "a(b)",
             long_label.as_str(),
         ] {
-            assert!(validate_owner(bad).is_err(), "{bad}");
+            assert!(super::validate_owner(bad).is_err(), "{bad}");
         }
     }
 }

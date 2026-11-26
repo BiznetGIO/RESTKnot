@@ -250,7 +250,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn zone() {
+    fn validate_zone() {
         for ok in [
             "example.com",
             "my-site.id",
@@ -258,7 +258,7 @@ mod tests {
             "example.co.id",
             "a.b.co.id",
         ] {
-            assert!(validate_zone(ok).is_ok(), "{ok}");
+            assert!(super::validate_zone(ok).is_ok(), "{ok}");
         }
         for bad in [
             "",
@@ -273,12 +273,12 @@ mod tests {
             "a.b.c.example.com",
             "exa_mple.com",
         ] {
-            assert!(validate_zone(bad).is_err(), "{bad}");
+            assert!(super::validate_zone(bad).is_err(), "{bad}");
         }
     }
 
     #[test]
-    fn defaults() {
+    fn defaults_new() {
         let defaults = Defaults::new(
             "one.dns.id. hostmaster.dns.id. 3600 1800 604800 86400",
             "one.dns.id. two.dns.id.",

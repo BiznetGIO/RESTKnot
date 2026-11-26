@@ -52,23 +52,33 @@ pub fn replace(soa_rdata: &str, serial: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
     const SOA: &str = "ns1.example.id. hostmaster.example.id. 2026111805 3600 1800 604800 86400";
 
     #[test]
-    fn serial() {
-        assert_eq!(of(SOA), "2026111805");
-        assert_eq!(increment("2026111805", "20261118", 1), "2026111806");
-        assert_eq!(increment("2026111805", "20261118", 2), "2026111807");
+    fn of() {
+        assert_eq!(super::of(SOA), "2026111805");
+    }
+
+    #[test]
+    fn increment() {
+        assert_eq!(super::increment("2026111805", "20261118", 1), "2026111806");
+        assert_eq!(super::increment("2026111805", "20261118", 2), "2026111807");
         // Same as v0.7: a new day starts at 01, then adds the increment.
-        assert_eq!(increment("2026111705", "20261118", 1), "2026111802");
-        assert_eq!(increment("", "20261118", 1), "2026111802");
-        assert!(!is_exhausted("2026111897", "20261118"));
-        assert!(is_exhausted("2026111898", "20261118"));
-        assert!(!is_exhausted("2026111798", "20261118"));
+        assert_eq!(super::increment("2026111705", "20261118", 1), "2026111802");
+        assert_eq!(super::increment("", "20261118", 1), "2026111802");
+    }
+
+    #[test]
+    fn is_exhausted() {
+        assert!(!super::is_exhausted("2026111897", "20261118"));
+        assert!(super::is_exhausted("2026111898", "20261118"));
+        assert!(!super::is_exhausted("2026111798", "20261118"));
+    }
+
+    #[test]
+    fn replace() {
         assert_eq!(
-            replace(SOA, "2026111806"),
+            super::replace(SOA, "2026111806"),
             "ns1.example.id. hostmaster.example.id. 2026111806 3600 1800 604800 86400"
         );
     }

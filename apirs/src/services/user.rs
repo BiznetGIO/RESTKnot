@@ -81,21 +81,19 @@ fn is_valid_email(email: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::is_valid_email;
-
     #[test]
-    fn email() {
+    fn is_valid_email() {
         for ok in [
             "a@b.c",
             "first.last+tag@mail.example.co.id",
             "x_y-z@sub-domain.io",
         ] {
-            assert!(is_valid_email(ok), "{ok}");
+            assert!(super::is_valid_email(ok), "{ok}");
         }
         for bad in [
             "", "a", "a@", "@b.c", "a@b", "a@.c", "a@b.", "a b@c.d", "a@b@c.d", "a@b_c.d",
         ] {
-            assert!(!is_valid_email(bad), "{bad}");
+            assert!(!super::is_valid_email(bad), "{bad}");
         }
     }
 }
