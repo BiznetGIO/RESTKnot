@@ -1,7 +1,12 @@
 <p align="center">
-    <a href="#readme">
-        <img alt="RESTKnot logo" src="docs/img/resknot-banner.svg" height="150" width="500">
-    </a>
+  <a href="#readme">
+    <img
+      alt="RESTKnot logo"
+      src="docs/img/resknot-banner.svg"
+      height="150"
+      width="500"
+    >
+  </a>
 </p>
 
 <p align="center">

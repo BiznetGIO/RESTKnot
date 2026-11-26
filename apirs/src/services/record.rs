@@ -154,7 +154,7 @@ fn fields(input: &Input, zone_id: i64, type_id: i64, ttl_id: i64) -> repo::Field
     }
 }
 
-/// DNS rules, ported from v0.7 `rules.py`:
+/// DNS rules
 /// - no exact duplicate records
 /// - a CNAME owner can't be shared with another CNAME or an A record, and can't be the zone root
 /// - an A or AAAA owner can't be shared with a CNAME

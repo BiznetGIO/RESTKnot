@@ -4,9 +4,9 @@ monorepo_root = true
 config_roots = ["agent", "apirs"]
 
 [tools]
-dprint = "0.64.3"
+dprint = "latest"
 typos = "1.52.2"
-git-cliff = "2.14.2"
+git-cliff = "latest"
 
 [tasks.fix]
 # Apply automatic fixes, then check.
