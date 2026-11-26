@@ -4,6 +4,7 @@
 
 use std::collections::HashMap;
 
+use hickory_proto::rr::Name;
 use sqlx::PgConnection;
 
 use crate::db::Db;
@@ -207,40 +208,39 @@ async fn records_of(conn: &mut PgConnection, zone_id: i64) -> Result<Vec<Record>
     Ok(rows.into_iter().map(|row| row.record).collect())
 }
 
-/// Ported from v0.7 `RE_ZONE`: two to four labels, e.g. `example.com`,
-/// `sub.example.com`, or `example.co.id`. The last one or two labels are
-/// letters and digits only, and URLs (`https://`, `www.`, ...) are rejected.
+/// A registrable hostname such as `example.com` or `sub.example.co.id`.
+/// hickory checks the DNS syntax and length limits; on top of that a zone
+/// needs at least two labels, a letters-only or punycode TLD, labels of
+/// letters, digits, and inner hyphens, no trailing `.`, and no `www.` prefix.
 fn validate_zone(zone: &str) -> Result<(), crate::Error> {
-    const PREFIXES: [&str; 7] = [
-        "https://", "http://", "www.", "mailto:", "smtp:", "ftp://", "ftps://",
-    ];
-    let is_label = |label: &str, max: usize| {
-        (1..=max).contains(&label.len())
-            && !label.starts_with('-')
-            && !label.ends_with('-')
-            && label.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+    let bad = |reason: &str| InvalidZone(zone.to_string(), reason.to_string());
+    if zone.ends_with('.') {
+        return Err(bad("must not end with `.`").into());
+    }
+    if zone.starts_with("www.") {
+        return Err(bad("must not start with `www.`").into());
+    }
+    let name = Name::from_ascii(zone).map_err(|e| bad(&e.to_string()))?;
+    let labels: Vec<&[u8]> = name.iter().collect();
+    let [.., tld] = &labels[..] else {
+        return Err(bad("can't be empty").into());
     };
-    let is_alnum = |label: &str, min: usize, max: usize| {
-        (min..=max).contains(&label.len()) && label.chars().all(|c| c.is_ascii_alphanumeric())
+    if labels.len() < 2 {
+        return Err(bad("needs at least two labels, e.g. `example.com`").into());
+    }
+    let is_tld = tld.len() >= 2 && tld.iter().all(u8::is_ascii_alphabetic);
+    if !is_tld && !tld.to_ascii_lowercase().starts_with(b"xn--") {
+        return Err(bad("TLD must be letters only, or punycode (`xn--`)").into());
+    }
+    let is_hostname_label = |label: &&[u8]| {
+        label
+            .iter()
+            .all(|&c| c.is_ascii_alphanumeric() || c == b'-')
+            && label.first() != Some(&b'-')
+            && label.last() != Some(&b'-')
     };
-    let is_tail = |tail: &[&str]| match tail {
-        [tld] => is_alnum(tld, 2, 25),
-        [sld, tld] => is_alnum(sld, 2, 12) && is_alnum(tld, 2, 12),
-        _ => false,
-    };
-    let labels: Vec<&str> = zone.split('.').collect();
-    let is_valid = !PREFIXES.iter().any(|p| zone.starts_with(p))
-        && match &labels[..] {
-            [first, second, tail @ ..]
-                if is_label(first, 88) && is_label(second, 75) && is_tail(tail) =>
-            {
-                true
-            }
-            [first, tail @ ..] => is_label(first, 164) && is_tail(tail),
-            [] => false,
-        };
-    if !is_valid {
-        return Err(InvalidZone(zone.to_string()).into());
+    if !labels.iter().all(is_hostname_label) {
+        return Err(bad("labels are letters, digits, and inner hyphens only").into());
     }
     Ok(())
 }
@@ -257,6 +257,10 @@ mod tests {
             "sub.example.com",
             "example.co.id",
             "a.b.co.id",
+            "EXAMPLE.com",
+            // Looser than v0.7: any depth, punycode TLDs.
+            "a.b.c.example.com",
+            "example.xn--p1ai",
         ] {
             assert!(super::validate_zone(ok).is_ok(), "{ok}");
         }
@@ -270,8 +274,11 @@ mod tests {
             "www.example.com",
             "https://example.com",
             "example.com.",
-            "a.b.c.example.com",
             "exa_mple.com",
+            "exa mple.com",
+            // Stricter than v0.7: numeric TLDs.
+            "example.123",
+            "a..com",
         ] {
             assert!(super::validate_zone(bad).is_err(), "{bad}");
         }

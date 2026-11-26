@@ -14,8 +14,10 @@ pub enum Error {
     TtlValueNotFound(String),
     TypeNameNotFound(String),
     UnsupportedType(String),
-    InvalidRdata(String),
-    InvalidOwner(String),
+    /// Record type, reason.
+    InvalidRdata(String, String),
+    /// Owner, reason.
+    InvalidOwner(String, String),
     RecordExists,
     CnameOwnerExists,
     AOwnerExists,
@@ -26,7 +28,8 @@ pub enum Error {
     // Domain
     ZoneIdNotFound(i64),
     DuplicateZone(String),
-    InvalidZone(String),
+    /// Zone, reason.
+    InvalidZone(String, String),
 }
 
 impl std::convert::From<Error> for crate::Error {
@@ -58,11 +61,11 @@ impl std::convert::From<Error> for crate::Error {
             Error::UnsupportedType(rtype) => {
                 crate::Error::InvalidArgument(format!("Record type `{rtype}` is not supported"))
             }
-            Error::InvalidRdata(rtype) => {
-                crate::Error::InvalidArgument(format!("Bad {rtype} RDATA"))
+            Error::InvalidRdata(rtype, reason) => {
+                crate::Error::InvalidArgument(format!("Bad {rtype} RDATA: {reason}"))
             }
-            Error::InvalidOwner(owner) => {
-                crate::Error::InvalidArgument(format!("Bad owner `{owner}`"))
+            Error::InvalidOwner(owner, reason) => {
+                crate::Error::InvalidArgument(format!("Bad owner `{owner}`: {reason}"))
             }
             Error::RecordExists => crate::Error::Conflict("The record already exists".into()),
             Error::CnameOwnerExists => {
@@ -84,8 +87,8 @@ impl std::convert::From<Error> for crate::Error {
             Error::DuplicateZone(zone) => {
                 crate::Error::Conflict(format!("Zone `{zone}` already exists"))
             }
-            Error::InvalidZone(zone) => {
-                crate::Error::InvalidArgument(format!("Bad zone name `{zone}`"))
+            Error::InvalidZone(zone, reason) => {
+                crate::Error::InvalidArgument(format!("Bad zone name `{zone}`: {reason}"))
             }
         }
     }
