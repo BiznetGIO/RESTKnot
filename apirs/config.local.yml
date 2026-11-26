@@ -1,0 +1,20 @@
+# Used by `compose.local.yml`. Not for production.
+
+# The value here follows the knotc command, not knot.conf
+knot_servers:
+  master:
+    notify:
+      - slave1
+      - slave2
+    acl:
+      - slave1
+      - slave2
+  slave:
+    master:
+      - master1
+    acl:
+      - master1
+
+# Reachable from inside the compose network.
+brokers:
+  - "kafka:29092"

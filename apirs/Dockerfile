@@ -14,11 +14,11 @@ RUN cargo chef cook --release --recipe-path recipe.json
 COPY . .
 ARG BUILD_DATE
 ARG BUILD_HASH
-RUN BUILD_HASH=$BUILD_HASH BUILD_DATE=$BUILD_DATE cargo build --release --locked --bin cdn
+RUN BUILD_HASH=$BUILD_HASH BUILD_DATE=$BUILD_DATE cargo build --release --locked --bin api
 
 FROM debian:trixie-slim AS runtime
 RUN apt-get update && apt-get install -y ca-certificates \
     && update-ca-certificates \
     && rm -rf /var/lib/apt/lists/*
-COPY --from=builder /app/target/release/cdn /
-CMD ["./cdn"]
+COPY --from=builder /app/target/release/api /
+CMD ["./api"]
