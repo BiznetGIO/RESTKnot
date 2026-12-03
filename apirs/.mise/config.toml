@@ -1,0 +1,107 @@
+[tools]
+"cargo:bacon" = "latest"
+"cargo:cargo-nextest" = "latest"
+"hurl" = "latest"
+"cargo:hurlfmt" = "latest"
+"cargo:cargo-edit" = "latest"
+"cargo:cargo-outdated" = "latest"
+"cargo:cargo-udeps" = "latest"
+"cargo:cargo-audit" = "latest"
+"cargo:cargo-release" = "latest"
+
+[env]
+# Load secrets from gitignored .env
+_.file = { path = ".env", redact = true }
+
+ENV = "dev"
+BASE_URL = "127.0.0.1"
+PORT = "8000"
+UTC_OFFSET = "+07:00"
+RESTKNOT_CONFIG_FILE = "config.local.yml"
+RESTKNOT_KAFKA_TOPIC = "domaindata"
+# Development only. Use a real secret in production.
+RESTKNOT_API_KEY = "dev"
+# SOA RDATA of new zones, without the serial.
+DEFAULT_SOA_RDATA = "one.dns.id. hostmaster.dns.id. 3600 1800 604800 86400"
+DEFAULT_NS = "one.dns.id. two.dns.id."
+# DATABASE_URL comes from .env (local)
+# or .env.staging with `mise -E staging` (see `config.staging.toml`)
+
+[tasks.setup]
+hide = true
+confirm = "⚠️ This command will alter your system. Continue?"
+description = "Setup the project"
+depends = ["hooks"]
+
+[tasks.audit]
+# Extras, deep, thorough checks. Should be run locally.
+description = "Exhaustive quality check"
+depends = ["check", "audit:*"]
+
+[tasks.check]
+# Apply fixes, then check.
+description = "Quality check"
+depends = ["fmt", "lint", "test"]
+
+[tasks."check:ci"]
+# What CI should run
+hide = true
+description = "Quality check"
+depends = ["lint", "test:ci"]
+
+[tasks.lint]
+# Minimal, fast feedback checks.
+hide = true
+description = "Lint"
+run = [
+  # format
+  "cargo fmt --all -- --check",
+  # code
+  "cargo clippy --all-targets --all-features",
+]
+
+[tasks.dev]
+alias = "d"
+interactive = true
+description = "Develop the app"
+run = ["bacon", "mise run check"]
+
+[tasks.fmt]
+hide = true
+description = "Format the codebase"
+run = [
+  "cargo fmt --all",
+]
+
+[tasks.test]
+hide = true
+description = "Test the codebase"
+run = "cargo nextest run --all-features"
+
+[tasks."test:ci"]
+# Our internal CI is painfully slow.
+# Especially when pulling and compiling third-party crates just for tests.
+hide = true
+description = "Test the codebase"
+run = "cargo test --all-features"
+
+[tasks."test:doc"]
+hide = true
+description = "Test the documentation"
+run = "cargo test --doc --all-features"
+
+[tasks.up]
+hide = true
+description = "Upgrade dependencies"
+run = [
+  "cargo upgrade --incompatible --recursive --verbose",
+  "cargo update",
+]
+
+[tasks."audit:extras"]
+hide = true
+description = "Dependency analysis"
+run = [
+  "cargo +nightly udeps --all-targets",
+  "cargo outdated --root-deps-only",
+]

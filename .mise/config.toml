@@ -1,0 +1,73 @@
+monorepo_root = true
+
+[monorepo]
+config_roots = ["agent", "apirs"]
+
+[tools]
+dprint = "latest"
+typos = "1.52.2"
+git-cliff = "latest"
+pinact = "latest"
+
+[tasks.audit]
+# Extras, deep, thorough checks. Should be run locally.
+description = "Exhaustive quality check"
+depends = ["check", "audit:*"]
+run = [
+  { task = "//apirs:audit" },
+]
+
+[tasks.check]
+description = "Quality check"
+run = [
+  { task = "fmt" },
+  { task = "lint" },
+  { task = "//apirs:test" },
+]
+
+[tasks."check:ci"]
+# What CI should run
+hide = true
+description = "Quality check"
+run = [
+  { task = "lint" },
+  { task = "//apirs:check:ci" },
+]
+
+[tasks.lint]
+# Minimal, fast feedback checks.
+hide = true
+description = "Lint"
+run = [
+  # format
+  "dprint check",
+  # typos. Run `typos --write-changes` to fix the mistakes.
+  "typos",
+  { task = "//agent:lint" },
+  { task = "//apirs:lint" },
+]
+
+[tasks.fmt]
+hide = true
+description = "Format the codebase"
+run = [
+  "dprint fmt",
+  "pinact run",
+  { task = "//agent:fmt" },
+  { task = "//apirs:fmt" },
+]
+
+[tasks.up]
+hide = true
+description = "Upgrade dependencies"
+run = [
+  "dprint config update",
+]
+
+[tasks."audit:extras"]
+hide = true
+description = "Dependency analysis"
+run = [
+  # GitHub Actions are pinned to commit SHAs. Run `pinact run` to fix.
+  "pinact run --check",
+]

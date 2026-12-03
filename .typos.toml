@@ -1,3 +1,7 @@
 [files]
-# cli is not maitained
-extend-exclude = ["CHANGELOG.md", "cli/", "*.excalidraw"]
+# cli is not maitained. apirs has its own config
+extend-exclude = ["CHANGELOG.md", "cli/", "apirs/", "*.excalidraw"]
+
+[default.extend-words]
+# `caf\u{e9}` ("café") in rdata tests.
+caf = "caf"

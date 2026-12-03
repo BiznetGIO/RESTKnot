@@ -1,0 +1,43 @@
+[package]
+name = "api"
+version = "0.8.0"
+authors = ["azzamsa <azzam@biznetgio.com>"]
+edition = "2024"
+publish = false
+rust-version = "1.100.1"
+description = "RESTKnot API"
+
+[dependencies]
+axum = { version = "0.8.9", features = ["macros"] }
+tokio = { version = "1.54", features = ["macros", "rt-multi-thread"] }
+
+# Swagger Documentation
+utoipa = { version = "6.0", features = ["axum_extras"] }
+# https://github.com/juhaku/utoipa/issues/1336
+utoipa-axum = "0.3.0"
+utoipa-redoc = { version = "7.0.0", features = ["axum"] }
+utoipa-swagger-ui = { version = "10.0", features = ["axum"] }
+
+# Configurations
+# The `clap` beta gives us a much nicer way to define configuration parameters for our application.
+clap = { version = "4.6.10", features = ["derive", "env"] }
+dotenvy = "0.15.7"
+
+# Error
+thiserror = "2.0"
+
+# Logging
+rdkafka = "0.40.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0.154"
+serde_yaml_ng = "0.10.0"
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "postgres", "derive"] }
+# `sqlx/time` pulls an unpublished `sqlx-mysql`, so enable it on the driver only.
+sqlx-postgres = { version = "0.9", features = ["time"] }
+time = { version = "0.3.55", features = ["serde", "macros", "formatting", "parsing"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter", "time", "local-time"] }
+
+# Validation
+hickory-proto = { version = "0.26.4", default-features = false, features = ["std"] }
+validator = "0.21"

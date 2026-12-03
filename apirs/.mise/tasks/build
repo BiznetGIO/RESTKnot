@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+#MISE description="Build"
+#MISE hide = true
+
+set -euo pipefail
+
+BUILD_HASH="$(git rev-parse --short=12 HEAD)" \
+BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+    cargo build --release

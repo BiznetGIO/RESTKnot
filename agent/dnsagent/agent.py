@@ -49,8 +49,8 @@ def execute(message):
 def connect_knot():
     libknot_binary_path = os.environ.get("RESTKNOT_KNOT_LIB", "libknot.so")
     knot_socket_path = os.environ.get("RESTKNOT_KNOT_SOCKET", "/var/run/knot/knot.sock")
-    knot_socket_timeout = int(os.environ.get("RESTKNOT_SOCKET_TIMEOUT", 2000))
-    knot_socket_retry = int(os.environ.get("RESTKNOT_SOCKET_RETRY", 10))
+    knot_socket_timeout = int(os.environ.get("RESTKNOT_SOCKET_TIMEOUT", "2000"))
+    knot_socket_retry = int(os.environ.get("RESTKNOT_SOCKET_RETRY", "10"))
 
     libknot.Knot(libknot_binary_path)
     knot_ctl = libknot.control.KnotCtl()

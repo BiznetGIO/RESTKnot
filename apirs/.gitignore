@@ -1,0 +1,16 @@
+/target
+
+# Secrets: `.env` (local) and `.env.staging`. See `.env.example`.
+.env
+.env.*
+!.env.example
+
+# Cluster config. See `config.example.yml`.
+config.local.yml
+config.staging.yml
+
+# Local mise staging profile (`mise -E staging`).
+.mise/config.staging.toml
+
+compose.local.yml
+compose.yml
