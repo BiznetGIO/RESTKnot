@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use clap::ValueEnum;
-use sqlx::postgres::PgSslMode;
+use sqlx::postgres::PgConnectOptions;
 
 /// Application configuration loaded from command-line flags or environment
 /// variables. Environment variables take precedence and are the recommended
@@ -41,29 +41,15 @@ pub struct Config {
     #[clap(long, env = "RESTKNOT_API_KEY", hide_env_values = true)]
     pub api_key: String,
 
-    /// The database host (CockroachDB or PostgreSQL).
-    #[clap(long, env)]
-    pub db_host: String,
-
-    /// The database port. Use `26257` for CockroachDB.
-    #[clap(long, env)]
-    pub db_port: u16,
-
-    /// The database name.
-    #[clap(long, env)]
-    pub db_name: String,
-
-    /// The database user. Use `root` for CockroachDB.
-    #[clap(long, env)]
-    pub db_user: String,
-
-    /// The database password.
+    /// The database URL (CockroachDB or PostgreSQL).
+    ///
+    /// Examples:
+    /// - `postgresql://root@127.0.0.1:26257/knotdb?sslmode=disable` for local CockroachDB
+    /// - `postgresql://user:password@db.example.com:26257/knotdb?sslmode=require`
+    ///
+    /// URL-encode special characters in the password, e.g. `@` as `%40`.
     #[clap(long, env, hide_env_values = true)]
-    pub db_password: Option<String>,
-
-    /// The database SSL mode, e.g. `disable`, `prefer`, `require`.
-    #[clap(long, env, default_value = "prefer")]
-    pub db_ssl: PgSslMode,
+    pub database_url: PgConnectOptions,
 
     /// The Kafka topic the agents consume Knot commands from.
     #[clap(long, env = "RESTKNOT_KAFKA_TOPIC")]

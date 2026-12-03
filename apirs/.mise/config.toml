@@ -24,7 +24,7 @@ RESTKNOT_API_KEY = "dev"
 # SOA RDATA of new zones, without the serial.
 DEFAULT_SOA_RDATA = "one.dns.id. hostmaster.dns.id. 3600 1800 604800 86400"
 DEFAULT_NS = "one.dns.id. two.dns.id."
-# DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD, DB_SSL come from .env (local)
+# DATABASE_URL comes from .env (local)
 # or .env.staging with `mise -E staging` (see `config.staging.toml`)
 
 [tasks.setup]
@@ -45,6 +45,7 @@ depends = ["fmt", "lint", "test"]
 
 [tasks."check:ci"]
 # What CI should run
+hide = true
 description = "Quality check"
 depends = ["lint", "test:ci"]
 
