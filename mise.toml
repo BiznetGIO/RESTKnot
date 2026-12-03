@@ -15,16 +15,16 @@ pinact = "latest"
 description = "Enforce rules"
 run = [
   { task = "fmt" },
-  { task = "lint" },
-  { task = "//apirs:fix" },
+  { task = "check" },
 ]
 
 [tasks.check]
 # Quality check. Primarily used in CI.
+# `lint` covers every project; apirs also has tests.
 description = "Quality check"
 run = [
   { task = "lint" },
-  { task = "//apirs:check" },
+  { task = "//apirs:test" },
 ]
 
 [tasks.lint]
@@ -38,6 +38,8 @@ run = [
   "typos",
   # GitHub Actions are pinned to commit SHAs. Run `pinact run` to fix.
   "pinact run --check",
+  { task = "//agent:lint" },
+  { task = "//apirs:lint" },
 ]
 
 [tasks.fmt]
@@ -46,4 +48,13 @@ description = "Format the codebase"
 run = [
   "dprint fmt",
   "pinact run",
+  { task = "//agent:fmt" },
+  { task = "//apirs:fmt" },
+]
+
+[tasks.up]
+hide = true
+description = "Upgrade dependencies"
+run = [
+  "dprint config update",
 ]

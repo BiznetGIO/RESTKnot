@@ -56,9 +56,6 @@ description = "Lint"
 run = [
   # format
   "cargo fmt --all -- --check",
-  "dprint check",
-  # typos
-  "typos",
   # code
   "cargo clippy --all-targets --all-features",
 ]
@@ -74,7 +71,6 @@ hide = true
 description = "Format the codebase"
 run = [
   "cargo fmt --all",
-  "dprint fmt",
 ]
 
 [tasks.test]
@@ -100,7 +96,6 @@ description = "Upgrade dependencies"
 run = [
   "cargo upgrade --incompatible --recursive --verbose",
   "cargo update",
-  "dprint config update",
 ]
 
 [tasks."audit:extras"]

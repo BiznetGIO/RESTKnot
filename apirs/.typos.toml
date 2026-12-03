@@ -1,6 +1,0 @@
-[files]
-extend-exclude = ["CHANGELOG.md"]
-
-[default.extend-words]
-# `caf\u{e9}` ("café") in rdata tests.
-caf = "caf"
