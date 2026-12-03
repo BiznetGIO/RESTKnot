@@ -8,7 +8,7 @@ env:
 
 jobs:
 
-  code_quality:
+  check:
     name: Code Quality
     runs-on: ubuntu-26.04
 
@@ -17,7 +17,19 @@ jobs:
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
     - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      with:
+        install: false
+        cache: true
 
-    - name: Lint
+    # Install cargo-binstall first so `cargo:*` tools download prebuilt binaries.
+    - name: Install cargo-binstall
+      run: mise use --global cargo-binstall
+
+    # Root tools only. `mise run` installs each project's tools on demand.
+    - name: Install tools
+      run: mise install
+
+    # Lints the root, agent, and apirs, then runs the apirs tests.
+    - name: Check
       run: |
         mise run check
