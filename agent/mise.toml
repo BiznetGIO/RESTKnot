@@ -41,14 +41,14 @@ run = [
 [tasks.image-build]
 hide = true
 description = "Build the container image"
-run = "podman build --tag restknot-agent:latest --build-arg VCS_REVISION=$(git rev-parse --short HEAD) ."
+run = "docker build --tag restknot-agent:latest --build-arg VCS_REVISION=$(git rev-parse --short HEAD) ."
 
 [tasks.image-start]
 hide = true
 description = "Run the container image"
-run = "podman-compose up -d"
+run = "docker compose up -d"
 
 [tasks.image-stop]
 hide = true
 description = "Stop the container image"
-run = "podman-compose down"
+run = "docker compose down"
