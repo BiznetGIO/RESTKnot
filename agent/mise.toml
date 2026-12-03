@@ -6,21 +6,10 @@ hide = true
 description = "Setup the project"
 run = "uv sync"
 
-[tasks.fix]
-# Apply automatic fixes, then check.
-# Intended for use before commit or push.
-description = "Enforce rules"
-run = [
-  { task = "fmt" },
-  { task = "check" },
-]
-
 [tasks.check]
-# Quality check. Primarily used in CI.
-# The agent has no tests yet.
 hide = true
 description = "Quality check"
-depends = ["lint"]
+depends = ["fmt", "lint"]
 
 [tasks.lint]
 # Minimal, fast feedback checks.

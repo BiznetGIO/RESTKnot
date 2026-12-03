@@ -9,22 +9,29 @@ typos = "1.52.2"
 git-cliff = "latest"
 pinact = "latest"
 
-[tasks.fix]
-# Apply automatic fixes, then check.
-# Intended for use before commit or push.
-description = "Enforce rules"
+[tasks.audit]
+# Extras, deep, thorough checks. Should be run locally.
+description = "Exhaustive quality check"
+depends = ["check", "audit:*"]
 run = [
-  { task = "fmt" },
-  { task = "check" },
+  { task = "//apirs:audit" },
 ]
 
 [tasks.check]
-# Quality check. Primarily used in CI.
-# `lint` covers every project; apirs also has tests.
+description = "Quality check"
+run = [
+  { task = "fmt" },
+  { task = "lint" },
+  { task = "//apirs:test" },
+]
+
+[tasks."check:ci"]
+# What CI should run
+hide = true
 description = "Quality check"
 run = [
   { task = "lint" },
-  { task = "//apirs:test" },
+  { task = "//apirs:check:ci" },
 ]
 
 [tasks.lint]
@@ -36,8 +43,6 @@ run = [
   "dprint check",
   # typos. Run `typos --write-changes` to fix the mistakes.
   "typos",
-  # GitHub Actions are pinned to commit SHAs. Run `pinact run` to fix.
-  "pinact run --check",
   { task = "//agent:lint" },
   { task = "//apirs:lint" },
 ]
@@ -57,4 +62,12 @@ hide = true
 description = "Upgrade dependencies"
 run = [
   "dprint config update",
+]
+
+[tasks."audit:extras"]
+hide = true
+description = "Dependency analysis"
+run = [
+  # GitHub Actions are pinned to commit SHAs. Run `pinact run` to fix.
+  "pinact run --check",
 ]

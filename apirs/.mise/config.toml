@@ -38,16 +38,15 @@ depends = ["hooks"]
 description = "Exhaustive quality check"
 depends = ["check", "audit:*"]
 
-[tasks.fix]
-# Apply automatic fixes, then check.
-# Intended for use before commit or push.
-description = "Enforce rules"
-depends = ["fmt", "check"]
-
 [tasks.check]
-# Quality check. Primarily used in CI.
+# Apply fixes, then check.
 description = "Quality check"
-depends = ["lint", "test"]
+depends = ["fmt", "lint", "test"]
+
+[tasks."check:ci"]
+# What CI should run
+description = "Quality check"
+depends = ["lint", "test:ci"]
 
 [tasks.lint]
 # Minimal, fast feedback checks.
