@@ -1,4 +1,4 @@
-FROM docker.io/lukemathwalker/cargo-chef:0.1.77-rust-1.96.0 AS chef
+FROM docker.io/lukemathwalker/cargo-chef:0.1.78-rust-1.100.1 AS chef
 
 WORKDIR /app
 

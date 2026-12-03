@@ -1,9 +1,7 @@
 [tools]
-"cargo:dprint" = "latest"
 "cargo:bacon" = "latest"
-"cargo:typos-cli" = "1.52.2"
 "cargo:cargo-nextest" = "latest"
-"cargo:hurl" = "latest"
+"hurl" = "latest"
 "cargo:hurlfmt" = "latest"
 "cargo:cargo-edit" = "latest"
 "cargo:cargo-outdated" = "latest"
@@ -37,7 +35,6 @@ depends = ["hooks"]
 
 [tasks.audit]
 # Extras, deep, thorough checks. Should be run locally.
-hide = true
 description = "Exhaustive quality check"
 depends = ["check", "audit:*"]
 
@@ -49,7 +46,6 @@ depends = ["fmt", "check"]
 
 [tasks.check]
 # Quality check. Primarily used in CI.
-hide = true
 description = "Quality check"
 depends = ["lint", "test"]
 

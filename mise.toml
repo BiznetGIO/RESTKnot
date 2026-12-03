@@ -7,6 +7,7 @@ config_roots = ["agent", "apirs"]
 dprint = "latest"
 typos = "1.52.2"
 git-cliff = "latest"
+pinact = "latest"
 
 [tasks.fix]
 # Apply automatic fixes, then check.
@@ -20,7 +21,6 @@ run = [
 
 [tasks.check]
 # Quality check. Primarily used in CI.
-hide = true
 description = "Quality check"
 run = [
   { task = "lint" },
@@ -36,9 +36,14 @@ run = [
   "dprint check",
   # typos. Run `typos --write-changes` to fix the mistakes.
   "typos",
+  # GitHub Actions are pinned to commit SHAs. Run `pinact run` to fix.
+  "pinact run --check",
 ]
 
 [tasks.fmt]
 hide = true
 description = "Format the codebase"
-run = "dprint fmt"
+run = [
+  "dprint fmt",
+  "pinact run",
+]

@@ -24,25 +24,25 @@ jobs:
 
   code_quality:
     name: Code Quality
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-26.04
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
     - name: Set up Python
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
           python-version: '3.11.3'
 
     - name: Cache poetry install
-      uses: actions/cache@v4
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.local
         key: poetry
 
     - name: Install Poetry
-      uses: snok/install-poetry@v1
+      uses: snok/install-poetry@a783c322200f0519c7926aa6faa857c4e23e9263 # v1.4.2
       with:
           virtualenvs-create: true
           virtualenvs-in-project: false
@@ -50,7 +50,7 @@ jobs:
 
     - name: Cache deps
       id: cache-deps
-      uses: actions/cache@v4
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ env.VENV_PATH }}
         key: venv-api-${{ hashFiles('**/poetry.lock') }}
@@ -67,7 +67,7 @@ jobs:
       run: |
         poetry install --no-interaction --no-root
 
-    - uses: jdx/mise-action@v2
+    - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
 
     - name: Lint
       # currently cli is not-maintained
@@ -83,7 +83,7 @@ jobs:
       matrix:
         python-version: ['3.11.3']
         # container operations are only supported on Linux runners
-        os: [ubuntu-22.04]
+        os: [ubuntu-26.04]
 
     services:
       # it is hard to setup locally installed postgres,
@@ -111,21 +111,21 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
 
       - name: Cache poetry install
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.local
           key: poetry
 
       - name: Install Poetry
-        uses: snok/install-poetry@v1
+        uses: snok/install-poetry@a783c322200f0519c7926aa6faa857c4e23e9263 # v1.4.2
         with:
           virtualenvs-create: true
           virtualenvs-in-project: true
@@ -133,7 +133,7 @@ jobs:
 
       - name: Cache deps
         id: cache-deps
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.VENV_PATH }}
           key: venv-api-${{ hashFiles('**/poetry.lock') }}
@@ -150,7 +150,7 @@ jobs:
         run: |
           poetry install --no-interaction --no-root
 
-      - uses: jdx/mise-action@v2
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
 
       - name: Unit tests
         run: |
