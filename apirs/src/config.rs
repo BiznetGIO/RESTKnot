@@ -30,12 +30,12 @@ pub struct Config {
     #[clap(long, env)]
     pub port: u16,
 
-    /// The local timezone offset from UTC, in hours.
+    /// The local timezone offset from UTC, as `±HH:MM`.
     ///
     /// Examples:
-    /// - `7` for Indonesia (UTC+7)
-    #[clap(long, env)]
-    pub utc_offset: i8,
+    /// - `+07:00` for Indonesia (WIB)
+    #[clap(long, env, value_parser = parse_offset)]
+    pub utc_offset: time::UtcOffset,
 
     /// The key clients must send in the `X-API-Key` header.
     #[clap(long, env = "RESTKNOT_API_KEY", hide_env_values = true)]
@@ -88,11 +88,10 @@ pub struct Config {
     pub default_ns: String,
 }
 
-impl Config {
-    /// [`Self::utc_offset`] as a [`time::UtcOffset`], falling back to UTC if out of range.
-    pub fn offset(&self) -> time::UtcOffset {
-        time::UtcOffset::from_hms(self.utc_offset, 0, 0).unwrap_or(time::UtcOffset::UTC)
-    }
+/// Parse a `±HH:MM` UTC offset, such as `+07:00`.
+fn parse_offset(s: &str) -> Result<time::UtcOffset, time::error::Parse> {
+    let format = time::macros::format_description!("[offset_hour sign:mandatory]:[offset_minute]");
+    time::UtcOffset::parse(s, &format)
 }
 
 #[derive(Copy, Clone, PartialEq, ValueEnum)]
@@ -100,4 +99,19 @@ pub enum Env {
     Dev,
     Staging,
     Production,
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn parse_offset() {
+        let offset = super::parse_offset("+07:00").unwrap();
+        assert_eq!(offset.as_hms(), (7, 0, 0));
+        let offset = super::parse_offset("-05:30").unwrap();
+        assert_eq!(offset.as_hms(), (-5, -30, 0));
+
+        for bad in ["7", "07:00", "+7", "+0700", "+30:00", "abc", ""] {
+            assert!(super::parse_offset(bad).is_err(), "{bad}");
+        }
+    }
 }

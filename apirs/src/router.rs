@@ -44,7 +44,7 @@ pub async fn create(db: Db, config: config::Config) -> Result<Router, crate::Err
     let producer = Producer::new(&cluster.brokers, config.kafka_topic.clone())?;
     let state = Arc::new(AppState {
         api_key: config.api_key.clone(),
-        utc_offset: config.offset(),
+        utc_offset: config.utc_offset,
         cluster,
         db,
         defaults,

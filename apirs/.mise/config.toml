@@ -16,7 +16,7 @@ _.file = { path = ".env", redact = true }
 ENV = "dev"
 BASE_URL = "127.0.0.1"
 PORT = "8000"
-UTC_OFFSET = "7"
+UTC_OFFSET = "+07:00"
 RESTKNOT_CONFIG_FILE = "config.local.yml"
 RESTKNOT_KAFKA_TOPIC = "domaindata"
 # Development only. Use a real secret in production.

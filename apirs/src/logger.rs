@@ -22,7 +22,7 @@ pub fn init(config: &Config) -> Result<(), crate::Error> {
 
     let fmt_layer = layer()
         .with_target(true)
-        .with_timer(OffsetTime::new(config.offset(), Rfc3339))
+        .with_timer(OffsetTime::new(config.utc_offset, Rfc3339))
         .with_filter(env_filter);
 
     registry().with(fmt_layer).init();
