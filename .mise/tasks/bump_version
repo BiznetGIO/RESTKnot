@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+#MISE description="Bump the version in the compose examples"
+#USAGE arg "<old>" help="Current version, e.g. 0.8.0"
+#USAGE arg "<new>" help="New version, e.g. 0.9.0"
+
+# Run with `mise run bump_version <old-version> <new-version>`.
+
+set -euo pipefail
+
+sed -i "s/$1/$2/g" api/compose.example.yml
+sed -i "s/$1/$2/g" agent/compose.example.yml
