@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="Bump the version in the compose examples"
+#MISE hide = true
 #USAGE arg "<old>" help="Current version, e.g. 0.8.0"
 #USAGE arg "<new>" help="New version, e.g. 0.9.0"
 

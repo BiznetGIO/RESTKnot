@@ -2,6 +2,8 @@
   "markdown": {},
   "toml": {},
   "dockerfile": {},
+  "includes": ["**/*.{md,toml,dockerfile}"],
+  "excludes": ["**/*-lock.toml", ".apirs/target", "CHANGELOG.md"],
   "plugins": [
     "npm:@dprint/markdown@0.29.0",
     "npm:@dprint/toml@0.10.0",

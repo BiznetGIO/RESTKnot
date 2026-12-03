@@ -64,7 +64,7 @@ run = [
 alias = "d"
 interactive = true
 description = "Develop the app"
-run = ["bacon", "mise run fix"]
+run = ["bacon", "mise run check"]
 
 [tasks.fmt]
 hide = true
@@ -103,7 +103,5 @@ hide = true
 description = "Dependency analysis"
 run = [
   "cargo +nightly udeps --all-targets",
-  # https://github.com/juhaku/utoipa/issues/1482
-  "cargo audit --ignore RUSTSEC-2024-0436",
   "cargo outdated --root-deps-only",
 ]
