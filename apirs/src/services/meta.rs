@@ -26,6 +26,9 @@ pub fn load_config(path: &Path) -> Result<Config, Error> {
             path.display()
         ))
     })?;
-    serde_yaml_ng::from_str(&content)
-        .map_err(|err| Error::Internal(format!("invalid config file `{}`: {err}", path.display())))
+    let config = serde_yaml_ng::from_str(&content).map_err(|err| {
+        Error::Internal(format!("invalid config file `{}`: {err}", path.display()))
+    })?;
+    tracing::info!("Loaded config file `{}`", path.display());
+    Ok(config)
 }
