@@ -14,9 +14,9 @@ pub struct Meta {
 /// The cluster layout from the config file.
 #[derive(Clone, Deserialize, Serialize, ToSchema)]
 pub struct Config {
-    pub knot_servers: KnotServers,
     /// Kafka brokers, as `host:port`.
     pub brokers: Vec<String>,
+    pub knot_servers: KnotServers,
 }
 
 /// Knot servers. The values follow the `knotc` command, not `knot.conf`.
