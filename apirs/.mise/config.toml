@@ -24,12 +24,6 @@ DEFAULT_NS = "one.dns.id. two.dns.id."
 # DATABASE_URL comes from .env (local)
 # or .env.staging with `mise -E staging` (see `config.staging.toml`)
 
-[tasks.setup]
-hide = true
-confirm = "⚠️ This command will alter your system. Continue?"
-description = "Setup the project"
-depends = ["hooks"]
-
 [tasks.run]
 interactive = true
 description = "Run the app"
@@ -45,10 +39,10 @@ depends = ["fmt", "lint", "test"]
 hide = true
 description = "Lint"
 run = [
-    # format
-    "cargo fmt --all -- --check",
-    # code
-    "cargo clippy --all-targets --all-features",
+  # format
+  "cargo fmt --all -- --check",
+  # code
+  "cargo clippy --all-targets --all-features",
 ]
 
 [tasks.fmt]

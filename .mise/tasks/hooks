@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+#MISE description="Setup Git hooks"
+#MISE hide=true
+set -euo pipefail
+shopt -s nullglob
+
+hooks_dir="$(git rev-parse --git-path hooks)"
+for hook in .hooks/*; do
+    ln -sf "$PWD/$hook" "$hooks_dir/$(basename "$hook")"
+done

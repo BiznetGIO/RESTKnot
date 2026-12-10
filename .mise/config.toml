@@ -9,6 +9,11 @@ typos = "1.52.2"
 git-cliff = "latest"
 pinact = "latest"
 
+[tasks.setup]
+hide = true
+description = "Setup the project"
+depends = ["hooks"]
+
 [tasks.check]
 description = "Quality check"
 run = [{ task = "fmt" }, { task = "lint" }, { task = "//apirs:test" }]
