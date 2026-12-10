@@ -34,4 +34,4 @@ jobs:
 
       - name: Check Code Quality
         run: |
-          mise run check:ci
+          mise run ci

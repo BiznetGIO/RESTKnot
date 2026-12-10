@@ -1,8 +1,5 @@
 [tools]
-"cargo:bacon" = "latest"
 "cargo:cargo-nextest" = "latest"
-"hurl" = "latest"
-"cargo:hurlfmt" = "latest"
 "cargo:cargo-edit" = "latest"
 "cargo:cargo-outdated" = "latest"
 "cargo:cargo-udeps" = "latest"
@@ -33,57 +30,36 @@ confirm = "⚠️ This command will alter your system. Continue?"
 description = "Setup the project"
 depends = ["hooks"]
 
-[tasks.audit]
-# Extras, deep, thorough checks. Should be run locally.
-description = "Exhaustive quality check"
-depends = ["check", "audit:*"]
+[tasks.run]
+interactive = true
+description = "Run the app"
+run = ["cargo run"]
 
 [tasks.check]
 # Apply fixes, then check.
 description = "Quality check"
 depends = ["fmt", "lint", "test"]
 
-[tasks."check:ci"]
-# What CI should run
-hide = true
-description = "Quality check"
-depends = ["lint", "test:ci"]
-
 [tasks.lint]
 # Minimal, fast feedback checks.
 hide = true
 description = "Lint"
 run = [
-  # format
-  "cargo fmt --all -- --check",
-  # code
-  "cargo clippy --all-targets --all-features",
+    # format
+    "cargo fmt --all -- --check",
+    # code
+    "cargo clippy --all-targets --all-features",
 ]
-
-[tasks.dev]
-alias = "d"
-interactive = true
-description = "Develop the app"
-run = ["bacon", "mise run check"]
 
 [tasks.fmt]
 hide = true
 description = "Format the codebase"
-run = [
-  "cargo fmt --all",
-]
+run = ["cargo fmt --all"]
 
 [tasks.test]
 hide = true
 description = "Test the codebase"
 run = "cargo nextest run --all-features"
-
-[tasks."test:ci"]
-# Our internal CI is painfully slow.
-# Especially when pulling and compiling third-party crates just for tests.
-hide = true
-description = "Test the codebase"
-run = "cargo test --all-features"
 
 [tasks."test:doc"]
 hide = true
@@ -93,15 +69,19 @@ run = "cargo test --doc --all-features"
 [tasks.up]
 hide = true
 description = "Upgrade dependencies"
-run = [
-  "cargo upgrade --incompatible --recursive --verbose",
-  "cargo update",
-]
+run = ["cargo upgrade --incompatible --recursive --verbose", "cargo update"]
 
-[tasks."audit:extras"]
+[tasks."audit"]
 hide = true
-description = "Dependency analysis"
-run = [
-  "cargo +nightly udeps --all-targets",
-  "cargo outdated --root-deps-only",
-]
+# Extras, deep, thorough checks. Should be run locally.
+description = "Exhaustive quality check"
+depends = "check"
+run = ["cargo +nightly udeps --all-targets", "cargo outdated --root-deps-only"]
+
+[tasks."ci"]
+# What CI should run
+hide = true
+description = "Quality check"
+depends = "lint"
+# use built-in cargo test to save time.
+run = "cargo test --all-features"

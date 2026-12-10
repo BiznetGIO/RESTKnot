@@ -10,6 +10,8 @@ config.local.yml
 config.staging.yml
 
 # Local mise staging profile (`mise -E staging`).
+.mise/config.local.toml
+# Local-only mise config and tasks
 .mise/config.staging.toml
 
 compose.local.yml
