@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="Bump the version in the compose examples"
+#MISE description="Bump the version of the API and the agent compose example"
 #MISE hide = true
 #USAGE arg "<old>" help="Current version, e.g. 0.8.0"
 #USAGE arg "<new>" help="New version, e.g. 0.9.0"
@@ -8,5 +8,9 @@
 
 set -euo pipefail
 
-sed -i "s/$1/$2/g" api/compose.example.yml
+# api: only the package version, the first `version` line in `Cargo.toml`.
+sed -i "0,/^version = \"$1\"/s//version = \"$2\"/" api/Cargo.toml
+cargo update --manifest-path api/Cargo.toml --workspace --offline
+echo "$2" >api/version
+
 sed -i "s/$1/$2/g" agent/compose.example.yml

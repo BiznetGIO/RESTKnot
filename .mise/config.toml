@@ -1,7 +1,7 @@
 monorepo_root = true
 
 [monorepo]
-config_roots = ["agent", "apirs"]
+config_roots = ["agent", "api"]
 
 [tools]
 dprint = "latest"
@@ -16,7 +16,7 @@ depends = ["hooks"]
 
 [tasks.check]
 description = "Quality check"
-run = [{ task = "fmt" }, { task = "lint" }, { task = "//apirs:test" }]
+run = [{ task = "fmt" }, { task = "lint" }, { task = "//api:test" }]
 
 [tasks.lint]
 # Minimal, fast feedback checks.
@@ -28,7 +28,7 @@ run = [
   # typos. Run `typos --write-changes` to fix the mistakes.
   "typos",
   { task = "//agent:lint" },
-  { task = "//apirs:lint" },
+  { task = "//api:lint" },
 ]
 
 [tasks.fmt]
@@ -38,7 +38,7 @@ run = [
   "dprint fmt",
   "pinact run",
   { task = "//agent:fmt" },
-  { task = "//apirs:fmt" },
+  { task = "//api:fmt" },
 ]
 
 [tasks.up]
@@ -51,10 +51,10 @@ run = ["dprint config update"]
 hide = true
 description = "Exhaustive quality check"
 depends = "check"
-run = [{ task = "//apirs:audit" }, "pinact run --check"]
+run = [{ task = "//api:audit" }, "pinact run --check"]
 
 [tasks."ci"]
 # What CI should run
 hide = true
 description = "Quality check"
-run = [{ task = "lint" }, { task = "//apirs:ci" }]
+run = [{ task = "lint" }, { task = "//api:ci" }]

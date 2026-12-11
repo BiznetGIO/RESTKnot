@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/BiznetGIO/RESTKnot/actions/workflows/ci_api.yml"><img alt="Build status" src="https://github.com/BiznetGIO/RESTKnot/actions/workflows/ci_api.yml/badge.svg"></a>
+  <a href="https://github.com/BiznetGIO/RESTKnot/actions/workflows/ci.yml"><img alt="Build status" src="https://github.com/BiznetGIO/RESTKnot/actions/workflows/ci.yml/badge.svg"></a>
 </p>
 
 Manage DNS records with asynchronous and simple APIs.

@@ -10,11 +10,10 @@ or go to [Deployment Steps](deploy.md#deployment-steps) to deploy the project.
 
 ## Table of contents
 
-- [REST API](restapi.md)
-  - [Users](restapi/user.md)
-  - [Domains](restapi/domain.md)
-  - [Records](restapi/record.md)
+- REST API: served by the API itself at `/swagger` (Swagger UI) and `/redoc`,
+  outside production. Requests need the `X-API-Key` header.
 - [Deployment](deploy.md)
+- [Upgrading](upgrading.md)
 - [How To's](howto.md)
 - [Introduction to Knot DNS](knotintro.md)
 - [Architecture](architecture.md)

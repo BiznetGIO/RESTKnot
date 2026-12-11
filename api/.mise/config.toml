@@ -24,7 +24,7 @@ DEFAULT_NS = "one.dns.id. two.dns.id."
 # DATABASE_URL comes from .env (local)
 # or .env.staging with `mise -E staging` (see `config.staging.toml`)
 
-[tasks.run]
+[tasks.start]
 interactive = true
 description = "Run the app"
 run = ["cargo run"]

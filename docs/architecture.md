@@ -2,12 +2,15 @@
 
 ## Code Base
 
-There are two top level component of RestKnot. First is `resknot-api` which
-exposes the REST API to be consumed by the client. The app is built on top of
-Flask. If you want to familiarize yourself with the codebase, the best way to start
-is the controllers (`api/app/controllers`). `domain.py` acts as
-an entry point after user registration (`user.py`). It serves the creation of
-new zone and default records.
+There are two top level component of RestKnot. First is `restknot-api` which
+exposes the REST API to be consumed by the client. The app is written in Rust,
+built on top of [Axum](https://github.com/tokio-rs/axum). If you want to
+familiarize yourself with the codebase, the best way to start is the handlers
+(`api/src/handlers`). Each handler calls a service (`api/src/services`), which
+holds the logic, and a repo (`api/src/repos`), which talks to the database.
+`domain.rs` acts as an entry point after user registration (`user.rs`). It
+serves the creation of new zone and default records. The Knot commands sent to
+the broker are built in `api/src/services/command.rs`.
 
 The second component is the `agent`. It receives a JSON message from the
 broker, parses it then sends a command to the Knot server via
@@ -120,66 +123,108 @@ CNAME). It's only consumed by `master`.
 
 </details>
 
-The third message contains data to set additional config such `serial-policy`,
-`notify`, and `ACL`. The third and fourth message contains similar data,
-only it's refined toward `master` agent or `slave` agent. This is why we
-have to set `RESTKNOT_AGENT_TYPE` correctly. Otherwise, the zone can not be
-created.
+The third message sets the zone's config on the `master`: its zone file,
+`serial-policy`, the stats module, who to `notify`, and the `acl`. The fourth
+message carries the same config for the `slave`, except `notify` is replaced by
+`master`. Each message only reaches the agents named in `agent_type`. This is
+why we have to set `RESTKNOT_AGENT_TYPE` correctly. Otherwise, the zone can not
+be created.
 
 <details>
 <summary><a>third message</a></summary>
 
 ```json
-[
-  {
-    "item": "notify",
-    "data": "slave1",
-    "cmd": "conf-set",
-    "section": "zone",
-    "zone": "example.com"
+{
+  "agent": {
+    "agent_type": [
+      "master"
+    ]
   },
-  {
-    "item": "notify",
-    "data": "slave2",
-    "cmd": "conf-set",
-    "section": "zone",
-    "zone": "example.com"
-  },
-  {
-    "item": "acl",
-    "data": "slave1",
-    "cmd": "conf-set",
-    "section": "zone",
-    "zone": "example.com"
-  },
-  {
-    "item": "acl",
-    "data": "slave2",
-    "cmd": "conf-set",
-    "section": "zone",
-    "zone": "example.com"
-  }
-]
+  "knot": [
+    {
+      "cmd": "conf-begin"
+    },
+    {
+      "item": "file",
+      "data": "example.com.zone",
+      "identifier": "example.com",
+      "cmd": "conf-set",
+      "section": "zone",
+      "zone": "example.com"
+    },
+    {
+      "item": "serial-policy",
+      "data": "dateserial",
+      "cmd": "conf-set",
+      "section": "zone",
+      "zone": "example.com"
+    },
+    {
+      "item": "module",
+      "data": "mod-stats/default",
+      "cmd": "conf-set",
+      "section": "zone",
+      "zone": "example.com"
+    },
+    {
+      "item": "notify",
+      "data": "slave1",
+      "cmd": "conf-set",
+      "section": "zone",
+      "zone": "example.com"
+    },
+    {
+      "//": "`notify` slave2, then `acl` slave1 and slave2, omitted for brevity"
+    },
+    {
+      "cmd": "conf-commit"
+    }
+  ]
+}
 ```
 
 </details>
 
-The fourth message contains similar data as the third, but it's only geared
-toward `slave`. Such `notify` keyword being changed to `master`. These
-keyword differences also represented in `knot.conf` and
-`config.yml`. To learn more, take a look at `knot.conf.master` and
-`knot.conf.slave` in `/deploy/examples/`.
+The `notify`, `master`, and `acl` values come from `knot_servers` in
+`config.yml`, and must match the remotes and ACLs defined in `knot.conf`. To
+learn more, take a look at `knot.conf.master` and `knot.conf.slave` in
+`docs/examples/`.
 
 <details>
 <summary><a>fourth message</a></summary>
 
 ```json
 {
-  "item":"master",
-  "data":"master1",
-  "cmd":"conf-set",
-  "section":"zone",
-  "zone":"example.com"
+  "agent": {
+    "agent_type": [
+      "slave"
+    ]
+  },
+  "knot": [
+    {
+      "cmd": "conf-begin"
+    },
+    {
+      "//": "`file`, `serial-policy`, and `module` as in the third message"
+    },
+    {
+      "item": "master",
+      "data": "master1",
+      "cmd": "conf-set",
+      "section": "zone",
+      "zone": "example.com"
+    },
+    {
+      "item": "acl",
+      "data": "master1",
+      "cmd": "conf-set",
+      "section": "zone",
+      "zone": "example.com"
+    },
+    {
+      "cmd": "conf-commit"
+    }
+  ]
 }
 ```
 

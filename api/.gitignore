@@ -1,77 +1,18 @@
-# Byte-compiled / optimized / DLL files
-__pycache__/
-*.py[cod]
-*$py.class
+/target
 
-# C extensions
-*.so
-
-# Distribution / packaging
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-MANIFEST
-
-# Unit test / coverage reports
-htmlcov/
-.tox/
-.coverage
-.coverage.*
-.cache
-nosetests.xml
-coverage.xml
-*.cover
-.hypothesis/
-.pytest_cache/
-
-# Flask stuff:
-instance/
-.webassets-cache
-
-# Scrapy stuff:
-.scrapy
-
-# Sphinx documentation
-docs/_build/
-
-# Jupyter Notebook
-.ipynb_checkpoints
-
-# pyenv
-.python-version
-
-# SageMath parsed files
-*.sage.py
-
-# Environments
+# Secrets: `.env` (local) and `.env.staging`. See `.env.example`.
 .env
+.env.*
+!.env.example
 
-# mkdocs documentation
-/site
+# Cluster config. See `config.example.yml`.
+config.local.yml
+config.staging.yml
 
-# mypy
-.mypy_cache/
+# Local mise staging profile (`mise -E staging`).
+.mise/config.local.toml
+# Local-only mise config and tasks
+.mise/config.staging.toml
 
-# visual studio files
-.vscode
-
-config.yml
-
-# virtualenv
-.venv
-
-# local CockroachDB logs (cdata/)
-*.log
+compose.local.yml
+compose.yml

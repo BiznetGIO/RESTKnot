@@ -9,70 +9,50 @@ For general rule regarding contribution to BiznetGio projects. See [BiznetGio Co
 Below is the description of each step needed to run the project locally.
 To try the command directly in order, see our playbook examples in `docs/examples`.
 
-### Cockroachdb
-
-It's recommended to use the CockroachDB docker image instead of installing it locally.
-
-```yaml
-roach:
-  hostname: roach
-  image: cockroachdb/cockroach:v19.2.2
-  command: start --insecure --listen-addr=roach:26257 --advertise-addr=roach:26257 --http-addr=roach:8090
-  ports:
-    - "26257:26257"
-    - "8090:8090"
-  volumes:
-    - ./data/cockroach-data:/cockroach/cockroach-data:z
-```
-
-```console
-$ # run the cockroach container above
-$ docker-compose up -d
-$ # create database. `10.0.0.1` is your host IP.
-docker run --rm cockroachdb/cockroach:v19.2.2 sql --host=10.0.0.1:26257 --insecure --execute "CREATE DATABASE IF NOT EXISTS knotdb;"
-$ # create table. get the `schema.sql` in `api/`
-$ cat schema.sql | docker run -i --rm cockroachdb/cockroach:v19.2.2 sql --host=10.0.0.1:26257 --insecure --database=knotdb
-```
-
-This step will give you a running cockroach database, with `knotdb` as a name and a schema defined in `schema.sql`.
-
 ### RESTKnot API
 
-Clone the project <https://github.com/BiznetGIO/RESTKnot/>
+Production runs CockroachDB v19.1.3. Docker Hub only keeps images from v22.1
+onward, so `api/Dockerfile.cockroach` builds one from the official binary.
 
-Go to the API directory
+The API is written in Rust. Install [mise](https://mise.jdx.dev/); it installs
+the tools and sets the environment variables the API needs. The Rust toolchain
+is pinned in `api/rust-toolchain.toml`.
 
-```bash
-$ cd api/
-
-$ # Install psycopg2 prerequisites
-$ sudo dnf install -y libpq-devel # Centos/Fedora/Cygwin/Babun
-$ sudo apt install -y libpq-dev   # Debian/Ubuntu
-
-$ # Install confluent-kafka prerequisites
-$ sudo dnf install -y librdkafka-devel python3-devel # Centos/Fedora/Cygwin/Babun
-$ sudo apt install -y librdkafka-dev python3-dev # Debian/Ubuntu
-
-$ # Create the virtualenv, then install the dependencies
-$ poetry shell && poetry install
-```
-
-After making changes, you can the `restknot-api` using plain `flask run`.
-Or running it via docker.
-
-If you prefer to run without docker, you need to export the environment variables manually.
-See `api/compose.example.yml` to learn all available variables.
-
-Using docker, it would be:
+Clone the project <https://github.com/BiznetGIO/RESTKnot/>, then go to the API directory:
 
 ```console
-$ # build the image
-$ docker build -f Dockerfile -t restknot-api:0.7.8 --build-arg BUILD_VERSION=$(git log -1 --format=%h) .
-$ # run the image
-$ docker-compose up -d
+$ cd api/
+
+$ # secrets: set `DATABASE_URL`
+$ cp .env.example .env
+
+$ # the Kafka brokers and Knot servers
+$ cp config.example.yml config.local.yml
+
+$ # Start Kafka and the local db (the db is seeded on its first run)
+$ podman compose -f compose.local.yml up -d --build zookeeper kafka console db db-init
+
+$ mise run start
 ```
 
-Ensure the app is running by checking the `/api/health` endpoint.
+The non-secret settings (`PORT`, `RESTKNOT_API_KEY`, `DEFAULT_SOA_RDATA`, ...)
+live in `api/.mise/config.toml`. See [Configuration](../deploy.md#configuration)
+for the full list.
+
+Ensure the app is running by checking the `/health` endpoint.
+The API documentation is served at `/swagger` and `/redoc`.
+
+```console
+$ curl http://127.0.0.1:8000/health
+```
+
+Before sending changes, run `mise run check` to format, lint, and test the code.
+
+To build the container image:
+
+```console
+$ mise run build-image
+```
 
 ### Broker
 
@@ -91,9 +71,10 @@ To build the agent:
 $ cd agent/
 
 $ # build the image
-$ docker build -f Dockerfile -t restknot-agent:0.7.8 --build-arg BUILD_VERSION=$(git log -1 --format=%h) .
-$ # run the image
-$ docker-compose up -d
+$ mise run image-build
+
+$ # run the image (see `agent/compose.yml`)
+$ mise run image-start
 ```
 
 Set appropriate configurations. Take a look at `agent/compose.example.yml`.
@@ -109,7 +90,7 @@ To create a release. Run the following steps.
 
 - Run linting `mise run check`. To check if the codebase adheres to the rules.
 - Update the CHANGELOG.
-- Update version numbers using `mise run bump_version <old-version> <new-version>`.
+- Update version numbers using `mise run bump_version <old-version> <new-version>`. It updates `api/Cargo.toml`, `api/Cargo.lock`, `api/version`, and `agent/compose.example.yml`.
 - Create a commit with a message format: `v[0-9]+.[0-9]+.[0-9]+`, and push it to a feature branch (as a pull request).
 - Wait for a check to pass, merge the specified pull request to the master branch.
 - Wait for a check to pass, create a release tag from GitHub UI, then copy the appropriate CHANGELOG to the release page.
