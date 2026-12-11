@@ -1,0 +1,60 @@
+monorepo_root = true
+
+[monorepo]
+config_roots = ["agent", "api"]
+
+[tools]
+dprint = "latest"
+typos = "1.52.2"
+git-cliff = "latest"
+pinact = "latest"
+
+[tasks.setup]
+hide = true
+description = "Setup the project"
+depends = ["hooks"]
+
+[tasks.check]
+description = "Quality check"
+run = [{ task = "fmt" }, { task = "lint" }, { task = "//api:test" }]
+
+[tasks.lint]
+# Minimal, fast feedback checks.
+hide = true
+description = "Lint"
+run = [
+  # format
+  "dprint check",
+  # typos. Run `typos --write-changes` to fix the mistakes.
+  "typos",
+  { task = "//agent:lint" },
+  { task = "//api:lint" },
+]
+
+[tasks.fmt]
+hide = true
+description = "Format the codebase"
+run = [
+  "dprint fmt",
+  "pinact run",
+  { task = "//agent:fmt" },
+  { task = "//api:fmt" },
+]
+
+[tasks.up]
+hide = true
+description = "Upgrade dependencies"
+run = ["dprint config update"]
+
+[tasks.audit]
+# Extras, deep, thorough checks. Should be run locally.
+hide = true
+description = "Exhaustive quality check"
+depends = "check"
+run = [{ task = "//api:audit" }, "pinact run --check"]
+
+[tasks."ci"]
+# What CI should run
+hide = true
+description = "Quality check"
+run = [{ task = "lint" }, { task = "//api:ci" }]

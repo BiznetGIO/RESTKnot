@@ -16,3 +16,6 @@ __pycache__/
 .flake8
 .env
 docker-compose.yml
+
+# local virtualenv, the image builds its own
+.venv

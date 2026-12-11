@@ -2,23 +2,36 @@ name: CI
 
 on: [push, pull_request]
 
-jobs:
+env:
+  # trust the repository `mise.toml` files
+  MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+  # Install only the tools declared in the `Install tools` step.
+  MISE_TASK_RUN_AUTO_INSTALL: false
 
-  code_quality:
+jobs:
+  check:
     name: Code Quality
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-26.04
 
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v4
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-    - uses: taiki-e/install-action@just
-    - uses: taiki-e/install-action@dprint
-    - uses: taiki-e/install-action@v2
-      with:
-        tool: typos-cli
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          install: false
+          cache: true
 
-    - name: Lint
-      # currently cli is not-maintained
-      run: |
-        just check
+      # Install cargo-binstall first so `cargo:*` tools download prebuilt binaries.
+      - name: Install cargo-binstall
+        run: mise use --global cargo-binstall
+
+      - name: Install Tools
+        # Only the tools CI needs.
+        run: |
+          mise install dprint typos
+          mise -C agent install uv
+
+      - name: Check Code Quality
+        run: |
+          mise run ci

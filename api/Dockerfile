@@ -1,42 +1,24 @@
-FROM python:3.11.3-slim-buster
+FROM docker.io/lukemathwalker/cargo-chef:0.1.78-rust-1.100.1 AS chef
 
-ENV PIP_DEFAULT_TIMEOUT=100 \
-    POETRY_VERSION=1.4 \
-    GUNICORN_VERSION=20.1.0
+WORKDIR /app
 
-RUN apt-get update
-# working with timezones
-RUN apt-get install --no-install-recommends --yes tzdata
-# confluent-kafka-python needs these
-RUN apt-get install --no-install-recommends --yes librdkafka-dev python3-dev
-# psycopg2 needs these
-RUN apt-get install --no-install-recommends --yes build-essential libpq-dev
+FROM chef AS planner
+COPY . .
+RUN cargo chef prepare --recipe-path recipe.json
 
-# activate virtualenv
-ENV VIRTUAL_ENV=/opt/venv
-RUN python3 -m venv $VIRTUAL_ENV
-ENV PATH="$VIRTUAL_ENV/bin:$PATH"
+FROM chef AS builder
+RUN apt-get update && apt-get install -y ca-certificates
 
-# upgrading pip solves many installation problems
-RUN pip3 install --upgrade pip
-RUN pip3 install "gunicorn==$GUNICORN_VERSION"
-RUN pip3 install "poetry==$POETRY_VERSION"
+COPY --from=planner /app/recipe.json recipe.json
+RUN cargo chef cook --release --recipe-path recipe.json
+COPY . .
+ARG BUILD_DATE
+ARG BUILD_HASH
+RUN BUILD_HASH=$BUILD_HASH BUILD_DATE=$BUILD_DATE cargo build --release --locked --bin api
 
-WORKDIR /restknotapi
-
-# leverage Docker cache
-COPY poetry.lock pyproject.toml /restknotapi/
-
-COPY ./config.example.yml /restknotapi/config.yml
-
-RUN poetry install --only main --no-interaction --no-ansi
-
-ARG VCS_REVISION
-RUN echo "$VCS_REVISION" > version
-
-COPY . /restknotapi
-# check build version
-RUN cat /restknotapi/version
-
-EXPOSE 5000
-CMD ["gunicorn", "autoapp:app", "-b", "0.0.0.0:5000"]
+FROM debian:trixie-slim AS runtime
+RUN apt-get update && apt-get install -y ca-certificates \
+    && update-ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=builder /app/target/release/api /
+CMD ["./api"]

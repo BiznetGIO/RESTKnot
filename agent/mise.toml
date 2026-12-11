@@ -1,0 +1,54 @@
+[tools]
+uv = "0.13.9"
+
+[tasks.setup]
+hide = true
+description = "Setup the project"
+run = "uv sync"
+
+[tasks.check]
+hide = true
+description = "Quality check"
+depends = ["fmt", "lint"]
+
+[tasks.lint]
+# Minimal, fast feedback checks.
+hide = true
+description = "Lint"
+run = [
+  # format
+  "uv run ruff format --check .",
+  # code (includes import sorting)
+  "uv run ruff check .",
+]
+
+[tasks.fmt]
+hide = true
+description = "Format the codebase"
+run = [
+  "uv run ruff format .",
+  "uv run ruff check --fix .",
+]
+
+[tasks.up]
+hide = true
+description = "Upgrade dependencies"
+run = [
+  "uv lock --upgrade",
+  "uv tree --outdated --depth 1",
+]
+
+[tasks.image-build]
+hide = true
+description = "Build the container image"
+run = "docker build --tag restknot-agent:latest --build-arg VCS_REVISION=$(git rev-parse --short HEAD) ."
+
+[tasks.image-start]
+hide = true
+description = "Run the container image"
+run = "docker compose up -d"
+
+[tasks.image-stop]
+hide = true
+description = "Stop the container image"
+run = "docker compose down"

@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+#MISE description="Build the container image"
+#MISE hide=true
+
+set -euo pipefail
+
+podman build \
+    -t restknot-api:latest \
+    --build-arg BUILD_HASH="$(git rev-parse --short HEAD)" \
+    --build-arg BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+    .

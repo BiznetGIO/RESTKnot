@@ -1,5 +1,7 @@
 # RESTKnot API
 
-## Installation
+The RESTKnot REST API, written in Rust.
 
-See [contributing documentation](https://restknot.readthedocs.io/en/latest/project/contributing.html#restknot-api)
+- [Running locally](../docs/project/contributing.md#restknot-api)
+- [Configuration and deployment](../docs/deploy.md#configuration)
+- API documentation: `/swagger` and `/redoc` on a running instance, outside production.

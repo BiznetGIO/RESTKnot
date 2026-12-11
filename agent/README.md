@@ -2,4 +2,4 @@
 
 ## Installation
 
-See [contributing documentation](https://restknot.readthedocs.io/en/latest/project/contributing.html#restknot-agent)
+See [contributing documentation](../docs/project/contributing.md#restknot-agent)
