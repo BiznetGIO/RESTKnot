@@ -5,7 +5,7 @@ import yaml
 import sys
 import tqdm
 from tqdm import tqdm
-from libs.utils import generate_respons,get_url,get_time,get_idkey,dictcleanup
+from libs.utils import generate_respons,get_url,get_time,get_idkey,dictcleanup,API_URL
 from libs.auth import get_headers, get_user_id
 import copy
 
@@ -56,7 +56,7 @@ def setDefaultDns(name):
     
     header = (get_headers())['data']
     header['user_id'] = (get_user_id())['data']
-    res = requests.post("http://103.89.5.121:6968/api/user/dnscreate",
+    res = requests.post(API_URL + "user/dnscreate",
     data = {'domain' : str(name)}
     ,headers=header)
     res = res.json()

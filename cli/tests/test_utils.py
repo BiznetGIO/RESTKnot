@@ -45,7 +45,14 @@ class TestUtils:
         assert not yaml['status']
 
     def test_token_expired(self,monkeypatch):
-        expire = {'username': 'test@biznetgio.com', 'password': 'BiznetGio2017', 'user_id': '9c2ebe8a3664b8cc847b3c61c78c30ba471d87c9110dfb25bbe9250b9aa46e91', 'project_id': 'c8b7b8ee391d40e0a8aef3b5b2860788', 'token': '528ce6a9c02e52434bbccf7d1c86b2907299e9600c6107a02aa5ce3b4a6f3592', 'timestamp': '20190201170845591819'}
+        expire = {
+            'username': 'user@example.com',
+            'password': 'dummy-password',
+            'user_id': 'dummy-user-id',
+            'project_id': 'dummy-project-id',
+            'token': 'dummy-token',
+            'timestamp': '20190201170845591819',  # intentionally old so the token counts as expired
+        }
         monkeypatch.setattr('libs.auth.get_env_values',lambda:expire)
         res = auth.timestamp_check()
         assert not res['status']
