@@ -47,9 +47,12 @@ def check_existence(endpoint,var):
                 respons = generate_respons(False,'Value doesnt exist')
     return respons
 
+# Base URL of the RESTKnot API. Set RESTKNOT_API_URL to point the CLI at a server.
+API_URL = os.environ.get("RESTKNOT_API_URL", "http://127.0.0.1:6968/api/")
+
+
 def get_url(endpoint):
-    url = "http://103.89.5.121:6968/api/"
-    #url = "http://127.0.0.1:6968/api/"
+    url = API_URL
 
     url = url + var_json['endpoints'][endpoint]
 
